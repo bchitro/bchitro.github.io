@@ -3,187 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BChitro - বিচিত্র</title>
+<title>BChitro - বাংলা ভিডিও</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#0f0f0f;color:#fff}
-/* উপরের বার - ইউটিউবের মতো */
-header{position:sticky;top:0;background:#0f0f0f;display:flex;align-items:center;gap:12px;padding:10px 15px;z-index:100;border-bottom:1px solid #222}
-.logo{font-size:24px;font-weight:900;color:#ff0000;white-space:nowrap}
-.logo span{color:#fff}
-.searchBox{flex:1;display:flex;max-width:600px;margin:0 auto}
-.searchBox input{flex:1;padding:10px 15px;border-radius:20px 0 0 20px;border:1px solid #333;background:#121212;color:#fff;outline:none}
-.searchBox button{padding:10px 18px;border-radius:0 20px 20px 0;border:1px solid #333;background:#222;color:#fff;cursor:pointer}
-.downloadBtn{background:#ff0000;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer;white-space:nowrap;font-size:14px}
-.downloadBtn:active{transform:scale(0.97)}
-/* নিচের লেআউট */
-.main{display:flex}
-.sidebar{width:200px;padding:15px 0;display:none}
-.sidebar div{padding:10px 20px;border-radius:10px;cursor:pointer}
-.sidebar div:hover{background:#272727}
-.sidebar .active{background:#272727}
-/* ভিডিও গ্রিড */
-.content{flex:1;padding:15px}
-.videos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.card{cursor:pointer}
-.card video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;object-fit:cover}
-.card h4{margin:8px 0 4px;font-size:15px}
-.card p{margin:0;color:#aaa;font-size:13px}
-.actions{display:flex;gap:8px;margin-top:8px}
-.actions button{background:#272727;color:#fff;border:none;padding:7px 12px;border-radius:20px;cursor:pointer;font-size:13px}
-.actions button.liked{background:#ff0000}
-/* ভিডিও বড় করে দেখার পেজ */
-#playerPage{display:none;padding:15px}
-#playerPage video{width:100%;max-height:520px;background:#000;border-radius:12px}
-.back{margin-bottom:10px;background:#272727;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer}
-#commentBox{width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#121212;color:#fff;margin-top:10px}
-.comment{ background:#1f1f1f;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}
-/* মিনি প্লেয়ার */
-#miniPlayer{position:fixed;bottom:10px;right:10px;width:280px;display:none;z-index:999;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 15px #000}
-#miniPlayer video{width:100%;height:160px}
-#miniPlayer button{width:100%;background:#ff0000;color:#fff;border:none;padding:8px}
-/* মোবাইলে */
-@media(max-width:900px){.videos{grid-template-columns:1fr 1fr}.sidebar{display:none}.searchBox{display:none}}
-@media(max-width:600px){.videos{grid-template-columns:1fr}.logo{font-size:20px}.downloadBtn{font-size:12px;padding:8px 12px}#miniPlayer{width:200px}}
-@media(min-width:901px){.sidebar{display:block}}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0f0f0f;color:#fff;font-family:Hind Siliguri,Arial,sans-serif;padding:12px}
+  .top{display:flex;align-items:center;gap:10px;padding:10px 4px}
+  .logo{width:42px;height:42px;background:#ff0000;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+  .top h1{font-size:22px}
+  .top p{font-size:12px;color:#aaa}
+  #status{text-align:center;color:#aaa;font-size:13px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+  .card{background:#1f1f1f;border-radius:12px;overflow:hidden}
+  .card video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+  .card-info{padding:8px 10px}
+  .card-info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-info span{font-size:11px;color:#aaa}
+  .btn{width:100%;background:#ff0000;border:0;color:#fff;padding:8px;border-radius:8px;margin-top:6px;font-weight:700}
 </style>
 </head>
 <body>
 
-<header>
-<div class="logo">B<span>Chitro</span></div>
-<div class="searchBox"><input id="searchInput" placeholder="BChitro তে সার্চ করুন..." onkeyup="searchVideo()"><button onclick="searchVideo()">🔍</button></div>
-<button class="downloadBtn" onclick="downloadApp()">⬇️ Download App</button>
-</header>
-
-<div class="main">
-<div class="sidebar">
-<div class="active">🏠 Home</div>
-<div>🔥 Trending</div>
-<div>📺 আপনার ভিডিও</div>
-<div>🕒 History</div>
-<div>👍 Liked Videos</div>
+<div class="top">
+  <div class="logo">▶</div>
+  <div><h1>BChitro</h1><p>বাংলা শর্ট ভিডিও - অটো আপডেট</p></div>
 </div>
 
-<div class="content" id="homePage">
-<div class="videos" id="videoList"><p>ভিডিও লোড হচ্ছে... আপনার এডমিন প্যানেল থেকে ভিডিও দিলে এখানে চলে আসবে।</p></div>
-</div>
-
-<div class="content" id="playerPage">
-<button class="back" onclick="goHome()">← পিছনে যান</button>
-<video id="mainVideo" controls controlsList="nodownload"></video>
-<h2 id="videoTitle"></h2>
-<p id="videoViews" style="color:#aaa"></p>
-<div class="actions">
-<button id="likeBtn" onclick="toggleLike()">❤️ লাইক <span id="likeCount">0</span></button>
-<button onclick="shareVideo()">🔗 Share</button>
-<button onclick="downloadVideo()">⬇️ Download Video</button>
-<button onclick="miniPlayer()">📌 মিনি প্লেয়ার</button>
-</div>
-<h3>💬 কমেন্ট</h3>
-<input id="commentBox" placeholder="কমেন্ট লিখুন...">
-<button class="downloadBtn" style="margin-top:8px" onclick="addComment()">কমেন্ট করুন</button>
-<div id="commentList"></div>
-<h3 style="margin-top:20px">আরো ভিডিও</h3>
-<div class="videos" id="moreVideos"></div>
-</div>
-</div>
-
-<div id="miniPlayer">
-<video id="miniVideo" controls autoplay></video>
-<button onclick="closeMini()">বন্ধ করুন ✕</button>
-</div>
+<p id="status">ভিডিও লোড হচ্ছে...</p>
+<div class="grid" id="grid"></div>
 
 <script>
-let allVideos = [];
-let currentVideo = null;
-let liked = false;
+const CLOUD = "uyy0f1li";
+const TAG = "BChitro";
+const grid = document.getElementById('grid');
+const status = document.getElementById('status');
 
-async function loadVideos(){
-try{
-let res = await fetch('videos.json');
-allVideos = await res.json();
-showVideos(allVideos, "videoList");
-showVideos(allVideos, "moreVideos");
-}catch(e){
-document.getElementById("videoList").innerHTML = "<p>এখনো কোনো ভিডিও নেই। আপনার এডমিন প্যানেল থেকে ভিডিও পাবলিশ করুন।</p>";
+// ১. প্রথমে Cloudinary থেকে অটো ভিডিও নিবে
+async function loadAuto(){
+  try{
+    const res = await fetch(`https://res.cloudinary.com/${CLOUD}/video/list/${TAG}.json`);
+    const data = await res.json();
+    if(data.resources && data.resources.length > 0){
+      showVideos(data.resources);
+      return;
+    }
+  }catch(e){ console.log("Cloudinary list fail", e); }
+  // ২. যদি Cloudinary না পায়, তাহলে পুরাতন videos.json থেকে নিবে
+  loadBackup();
 }
+
+function showVideos(list){
+  status.textContent = `মোট ${list.length} টা ভিডিও পাওয়া গেছে`;
+  grid.innerHTML = "";
+  // নতুন ভিডিও আগে দেখাবে
+  list.slice().reverse().forEach(v=>{
+    const url = v.secure_url || `https://res.cloudinary.com/${CLOUD}/video/upload/${v.public_id}.${v.format || 'mp4'}`;
+    const title = (v.context && v.context.custom && v.context.custom.caption) || v.public_id.split('/').pop().replace(/_/g,' ');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <video src="${url}" preload="metadata" playsinline onclick="this.paused ? this.play() : this.pause()"></video>
+      <div class="card-info">
+        <b>${title}</b>
+        <span>BChitro • অটো</span>
+        <button class="btn" onclick="window.open('${url}','_blank')">▶ দেখুন / ডাউনলোড</button>
+      </div>`;
+    grid.appendChild(card);
+  });
 }
-function showVideos(list, id){
-let box = document.getElementById(id);
-box.innerHTML = "";
-list.forEach((v, i)=>{
-box.innerHTML += `<div class="card" onclick="openVideo(${allVideos.indexOf(v)})"><video src="${v.url}" poster="${v.thumbnail}" muted preload="metadata"></video><h4>${v.title}</h4><p>${v.views || "0"} ভিউ • ${v.date || "নতুন"}</p></div>`;
-});
+
+async function loadBackup(){
+  try{
+    const r = await fetch('videos.json');
+    const d = await r.json();
+    showVideos(d.map(x=>({secure_url:x.url, public_id:x.title})));
+  }catch(e){ status.textContent = "কোনো ভিডিও পাওয়া যায়নি।"; }
 }
-function openVideo(i){
-currentVideo = allVideos[i];
-document.getElementById("homePage").style.display="none";
-document.getElementById("playerPage").style.display="block";
-let mv = document.getElementById("mainVideo");
-mv.src = currentVideo.url;
-mv.play();
-document.getElementById("videoTitle").innerText = currentVideo.title;
-document.getElementById("videoViews").innerText = (currentVideo.views || "0") + " ভিউ • BChitro";
-document.getElementById("likeCount").innerText = currentVideo.likes || 0;
-window.scrollTo(0,0);
-}
-function goHome(){
-document.getElementById("playerPage").style.display="none";
-document.getElementById("homePage").style.display="block";
-document.getElementById("mainVideo").pause();
-}
-function searchVideo(){
-let q = document.getElementById("searchInput").value.toLowerCase();
-let filtered = allVideos.filter(v=>v.title.toLowerCase().includes(q));
-showVideos(filtered, "videoList");
-goHome();
-}
-function toggleLike(){
-liked = !liked;
-let btn = document.getElementById("likeBtn");
-let c = document.getElementById("likeCount");
-let n = parseInt(c.innerText);
-c.innerText = liked ? n+1 : n-1;
-btn.classList.toggle("liked", liked);
-}
-function addComment(){
-let t = document.getElementById("commentBox").value;
-if(!t) return;
-let d = document.createElement("div");
-d.className="comment";
-d.innerText = "আপনি: " + t;
-document.getElementById("commentList").appendChild(d);
-document.getElementById("commentBox").value="";
-}
-function shareVideo(){
-let link = location.href;
-navigator.clipboard.writeText(link);
-alert("লিংক কপি হয়ে গেছে! এখন ফেসবুক / মেসেঞ্জারে পাঠাতে পারবেন।");
-}
-function downloadApp(){
-window.open("https://github.com/bchitro/bchitro.github.io/releases/download/v1.0/app-release.apk","_blank");
-}
-function downloadVideo(){
-if(!currentVideo) return;
-let a = document.createElement("a");
-a.href = currentVideo.url;
-a.download = currentVideo.title + ".mp4";
-a.click();
-}
-function miniPlayer(){
-let mv = document.getElementById("mainVideo");
-let mini = document.getElementById("miniVideo");
-mini.src = mv.src;
-mini.currentTime = mv.currentTime;
-mv.pause();
-document.getElementById("miniPlayer").style.display="block";
-}
-function closeMini(){
-document.getElementById("miniPlayer").style.display="none";
-document.getElementById("miniVideo").pause();
-}
-loadVideos();
+
+loadAuto();
 </script>
 </body>
 </html>
