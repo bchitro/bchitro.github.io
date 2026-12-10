@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bchitro.github.io/sitemap.xml
