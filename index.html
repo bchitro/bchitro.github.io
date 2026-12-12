@@ -338,11 +338,9 @@ function loadVideos(){
 
  },error=>{
   console.error("VIDEO ERROR:",error);
-
-  el("status").textContent=
-   "Error Code: "+error.code+
-   " | "+error.message;
-});
+  el("status").textContent =
+    "সমস্যা: "+error.code+" - "+error.message;
+ });
 
 // PUBLIC SHORT FETCH
 function loadShorts(){
