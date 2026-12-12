@@ -338,10 +338,11 @@ function loadVideos(){
 
  },error=>{
   console.error("VIDEO ERROR:",error);
+
   el("status").textContent=
-   "ভিডিও লোড হয়নি। Firebase Rules পরীক্ষা করুন।";
- });
-}
+   "Error Code: "+error.code+
+   " | "+error.message;
+});
 
 // PUBLIC SHORT FETCH
 function loadShorts(){
@@ -365,10 +366,14 @@ function loadShorts(){
 
   renderShorts();
 
- },error=>{
+},error=>{
   console.error("SHORT ERROR:",error);
- });
-}
+
+  console.log(
+    "SHORT ERROR CODE:",error.code,
+    "MESSAGE:",error.message
+  );
+});
 
 // VIDEO DISPLAY
 function renderVideos(){
