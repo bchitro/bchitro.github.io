@@ -1,55 +1,543 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Google Verify - এইটা মুছবেন না -->
-<meta name="google-site-verification" content="twv7evwITaPCbyhxZMfr018vpp8-nUHF0Nm6gqY4lEM" />
-<!-- গুগলে বিচিত্র লিখে সার্চ দিলে আসার জন্য SEO -->
-<title>BChitro - বিচিত্র | বাংলা শর্ট ভিডিও, বাংলা নাটক, ইসলামিক ভিডিও</title>
-<meta name="description" content="বিচিত্র - BChitro | বাংলাদেশের সেরা বাংলা শর্ট ভিডিও অ্যাপ। বাংলা নাটক, ইসলামিক ভিডিও, গান, কবিতা, কমেডি ভিডিও দেখুন ও ডাউনলোড করুন। BChitro অ্যাপ ডাউনলোড করুন।">
-<meta name="keywords" content="বিচিত্র, BChitro, bchitro, bchitro.github.io, বাংলা ভিডিও, বাংলা শর্ট ভিডিও, বাংলা নাটক, ইসলামিক ভিডিও, bangla video">
+
+<!-- Google Site Verification -->
+<meta name="google-site-verification" content="twv7evwITaPCbyhxZMfr018vpp8-nUHF0Nm6gqY4lEM">
+
+<title>BChitro - বিচিত্র | বাংলা ভিডিও ও শর্ট ভিডিও অ্যাপ</title>
+
+<meta name="description" content="BChitro (বিচিত্র) বাংলাদেশের বাংলা ভিডিও প্ল্যাটফর্ম। বাংলা শর্ট ভিডিও, নাটক, ইসলামিক ভিডিও, গান, কবিতা ও বিনোদন উপভোগ করুন।">
+<meta name="keywords" content="BChitro, বিচিত্র, বাংলা ভিডিও, বাংলা শর্ট ভিডিও, Bangla Video, Bangla Natok, Islamic Video, Bangladesh Video App">
 <meta name="author" content="BChitro">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="BChitro - বিচিত্র | বাংলা শর্ট ভিডিও">
-<meta property="og:description" content="বিচিত্র - বাংলা শর্ট ভিডিও দেখুন ও অ্যাপ ডাউনলোড করুন।">
+<meta name="theme-color" content="#0f0f0f">
+
+<link rel="canonical" href="https://bchitro.github.io/">
+<link rel="sitemap" type="application/xml" href="https://bchitro.github.io/sitemap.xml">
+
+<meta property="og:title" content="BChitro - বিচিত্র">
+<meta property="og:description" content="বাংলা শর্ট ভিডিও, নাটক, ইসলামিক ভিডিও ও বিনোদনের প্ল্যাটফর্ম।">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bchitro.github.io/">
 <meta property="og:image" content="https://bchitro.github.io/name.png">
-<link rel="canonical" href="https://bchitro.github.io/">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BChitro - বিচিত্র">
+<meta name="twitter:description" content="বাংলা ভিডিও ও শর্ট ভিডিও প্ল্যাটফর্ম।">
+<meta name="twitter:image" content="https://bchitro.github.io/name.png">
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "BChitro - বিচিত্র",
-  "alternateName": ["বিচিত্র", "BChitro", "bchitro"],
-  "url": "https://bchitro.github.io/"
+  "name": "BChitro",
+  "alternateName": ["বিচিত্র", "BChitro - বিচিত্র"],
+  "url": "https://bchitro.github.io/",
+  "inLanguage": ["bn", "en"]
 }
 </script>
+
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#0f0f0f;color:#fff;font-family:Hind Siliguri,Arial,sans-serif;padding-bottom:70px}
-  .header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px;position:sticky;top:0;background:#0f0f0f;z-index:10}
-  .header .name{height:38px;object-fit:contain}
-  .header .icons{display:flex;gap:18px;font-size:22px}
-  .dl-app{background:#ff0000;color:#fff;text-align:center;padding:12px;margin:0 12px 10px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;display:block}
-  .dl-app small{display:block;font-size:11px;font-weight:400;opacity:.9;margin-top:2px}
-  .cats{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none}
-  .cats::-webkit-scrollbar{display:none}
-  .cats button{background:#272727;color:#fff;border:0;padding:8px 16px;border-radius:20px;white-space:nowrap;font-size:14px}
-  .cats button.active{background:#fff;color:#000}
-  #status{text-align:center;color:#aaa;font-size:13px;margin:10px}
-  .video-card{margin-bottom:18px}
-  .thumb{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-  .thumb video{width:100%;height:100%;object-fit:cover}
-  .duration{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);padding:3px 6px;border-radius:4px;font-size:12px}
-  .v-info{display:flex;gap:10px;padding:10px 12px;align-items:flex-start}
-  .v-info .avatar{width:36px;height:36px;border-radius:50%;background:#333;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
-  .v-info .txt{flex:1}
-  .v-info b{font-size:15px;line-height:1.3;display:block}
-  .v-info span{font-size:12px;color:#aaa}
-  .v-info .dots{font-size:22px;color:#aaa}
-  .v-actions{display:flex;gap:8px;padding:0 12px 6px}
-  .v-actions a{flex:1;text-align:center;background:#272727;color:#fff;text-decoration:none;padding:8px;border-radius:20px;font-size:13px}
-  .v-actions a.red{background:#ff0000}
-  .bottom{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #272727;display:flex;justify-content:space-around;padding
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #0f0f0f;
+    color: #fff;
+    font-family: "Noto Sans Bengali", "Hind Siliguri", Arial, sans-serif;
+    padding-bottom: 75px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.header {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #0f0f0f;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #272727;
+}
+
+.logo {
+    height: 38px;
+    max-width: 160px;
+    object-fit: contain;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    color: #ff3333;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-right a {
+    font-size: 14px;
+    color: #ddd;
+}
+
+.hero {
+    padding: 40px 20px 30px;
+    text-align: center;
+    background: linear-gradient(180deg, #211010, #0f0f0f);
+}
+
+.hero-logo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.hero h1 span {
+    color: #ff3030;
+}
+
+.hero p {
+    color: #bbb;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 550px;
+    margin: auto;
+}
+
+.dl-app {
+    display: inline-block;
+    background: #ff0000;
+    color: #fff;
+    padding: 13px 25px;
+    border-radius: 25px;
+    margin-top: 22px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.dl-app:hover {
+    background: #cc0000;
+}
+
+.section {
+    padding: 25px 16px;
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.section-title span {
+    color: #ff3030;
+}
+
+.categories {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+}
+
+.categories::-webkit-scrollbar {
+    display: none;
+}
+
+.categories a {
+    background: #272727;
+    padding: 9px 17px;
+    border-radius: 25px;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.categories a:first-child {
+    background: #fff;
+    color: #000;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.feature {
+    background: #1b1b1b;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #292929;
+}
+
+.feature-icon {
+    height: 115px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 43px;
+    background: linear-gradient(135deg, #321111, #151515);
+}
+
+.feature-info {
+    padding: 13px;
+}
+
+.feature-info h3 {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.feature-info p {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.about {
+    background: #191919;
+    border-radius: 12px;
+    padding: 22px;
+    line-height: 1.9;
+}
+
+.about p {
+    color: #bbb;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.about h2 {
+    font-size: 20px;
+}
+
+.about h2 span {
+    color: #ff3030;
+}
+
+.footer {
+    text-align: center;
+    padding: 28px 15px;
+    border-top: 1px solid #292929;
+    color: #aaa;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.footer-links a {
+    color: #ddd;
+}
+
+.footer-links a:hover {
+    color: #ff3030;
+}
+
+.bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 65px;
+    background: #151515;
+    border-top: 1px solid #292929;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+}
+
+.bottom a {
+    text-align: center;
+    color: #ccc;
+    font-size: 12px;
+}
+
+.bottom a span {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 3px;
+}
+
+.bottom a.active {
+    color: #ff3030;
+}
+
+@media (min-width: 768px) {
+    .hero {
+        padding: 65px 20px 55px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .section {
+        max-width: 1050px;
+        margin: auto;
+        padding: 35px 20px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .bottom {
+        display: none;
+    }
+
+    body {
+        padding-bottom: 0;
+    }
+
+    .footer {
+        margin-top: 30px;
+    }
+}
+
+@media (max-width: 380px) {
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .header-right {
+        gap: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+
+    <a href="https://bchitro.github.io/">
+        <img
+            class="logo"
+            src="name.png"
+            alt="BChitro Logo"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        >
+        <span class="brand" style="display:none;">BChitro</span>
+    </a>
+
+    <div class="header-right">
+        <a href="#home">হোম</a>
+        <a href="#categories">বিভাগ</a>
+        <a href="#about">পরিচিতি</a>
+    </div>
+
+</header>
+
+<!-- Hero -->
+<section class="hero" id="home">
+
+    <img
+        class="hero-logo"
+        src="name.png"
+        alt="BChitro বিচিত্র লোগো"
+        onerror="this.style.display='none'"
+    >
+
+    <h1>স্বাগতম <span>BChitro</span>-তে</h1>
+
+    <p>
+        বিচিত্র - বাংলাদেশের বাংলা ভিডিও প্ল্যাটফর্ম।
+        বাংলা শর্ট ভিডিও, নাটক, ইসলামিক ভিডিও,
+        গান, কবিতা ও বিনোদনের জগতে আপনাকে স্বাগতম।
+    </p>
+
+    <a href="#about" class="dl-app">
+        BChitro সম্পর্কে জানুন
+    </a>
+
+</section>
+
+<!-- Categories -->
+<section class="section" id="categories">
+
+    <h2 class="section-title">
+        জনপ্রিয় <span>বিভাগ</span>
+    </h2>
+
+    <div class="categories">
+        <a href="#shorts">সবকিছু</a>
+        <a href="#shorts">শর্ট ভিডিও</a>
+        <a href="#natok">বাংলা নাটক</a>
+        <a href="#islamic">ইসলামিক</a>
+        <a href="#music">গান</a>
+        <a href="#music">কবিতা</a>
+    </div>
+
+</section>
+
+<!-- Features -->
+<section class="section">
+
+    <h2 class="section-title">
+        BChitro <span>ফিচারসমূহ</span>
+    </h2>
+
+    <div class="feature-grid">
+
+        <article class="feature" id="shorts">
+            <div class="feature-icon">▶️</div>
+            <div class="feature-info">
+                <h3>বাংলা শর্ট ভিডিও</h3>
+                <p>ছোট ছোট ভিডিও উপভোগ করুন।</p>
+            </div>
+        </article>
+
+        <article class="feature" id="natok">
+            <div class="feature-icon">🎬</div>
+            <div class="feature-info">
+                <h3>বাংলা নাটক</h3>
+                <p>বাংলা নাটক ও বিনোদনমূলক ভিডিও।</p>
+            </div>
+        </article>
+
+        <article class="feature" id="islamic">
+            <div class="feature-icon">🕌</div>
+            <div class="feature-info">
+                <h3>ইসলামিক ভিডিও</h3>
+                <p>ইসলামিক আলোচনা ও শিক্ষামূলক ভিডিও।</p>
+            </div>
+        </article>
+
+        <article class="feature" id="music">
+            <div class="feature-icon">🎵</div>
+            <div class="feature-info">
+                <h3>গান ও কবিতা</h3>
+                <p>গান, কবিতা ও সাংস্কৃতিক বিনোদন।</p>
+            </div>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+
+    <div class="about">
+
+        <h2>আমাদের <span>BChitro</span></h2>
+
+        <p>
+            BChitro (বিচিত্র) একটি বাংলা ভিডিও প্ল্যাটফর্ম।
+            এখানে নির্মাতারা ভিডিও প্রকাশ করতে পারেন
+            এবং দর্শকরা বিভিন্ন ধরনের ভিডিও উপভোগ করতে পারেন।
+        </p>
+
+        <p>
+            আমাদের লক্ষ্য বাংলা ভাষার ভিডিও কনটেন্ট,
+            নির্মাতা ও দর্শকদের জন্য একটি সুন্দর ডিজিটাল
+            প্ল্যাটফর্ম তৈরি করা।
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+
+    <strong>BChitro - বিচিত্র</strong>
+
+    <div class="footer-links">
+
+        <a href="https://bchitro.github.io/">হোম</a>
+
+        <a href="https://bchitroapp.blogspot.com/p/bchitro-privacy-policy.html"
+           target="_blank" rel="noopener">
+            Privacy Policy
+        </a>
+
+        <a href="#about">About Us</a>
+
+    </div>
+
+    <p>বাংলা ভিডিও প্ল্যাটফর্ম - BChitro</p>
+
+    <p>© <span id="year"></span> BChitro. All Rights Reserved.</p>
+
+</footer>
+
+<!-- Bottom Navigation -->
+<nav class="bottom">
+
+    <a href="#home" class="active">
+        <span>⌂</span>
+        হোম
+    </a>
+
+    <a href="#shorts">
+        <span>▶</span>
+        Shorts
+    </a>
+
+    <a href="#categories">
+        <span>▦</span>
+        বিভাগ
+    </a>
+
+    <a href="#about">
+        <span>●</span>
+        পরিচিতি
+    </a>
+
+</nav>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+const navLinks = document.querySelectorAll(".bottom a");
+
+navLinks.forEach(link => {
+    link.addEventListener("click", function() {
+        navLinks.forEach(item =>
+            item.classList.remove("active")
+        );
+
+        this.classList.add("active");
+    });
+});
+</script>
+
+</body>
+</html>
