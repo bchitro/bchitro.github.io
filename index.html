@@ -5,138 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BChitro</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:sans-serif;background:#0f0f0f;color:white;margin:0}
-a{color:inherit;text-decoration:none}
-header{background:#0f0f0f;padding:10px 12px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px}
-.menu{font-size:22px;cursor:pointer}
-.logo{font-size:24px;font-weight:900;color:#ff0000;white-space:nowrap}
-.logo span{color:#fff}
-.search-wrap{flex:1;display:flex;justify-content:center;gap:8px}
-.search-wrap input{width:100%;max-width:480px;padding:9px 16px;border-radius:20px;border:none;background:#222;color:#fff;outline:none}
-.search-wrap button{background:#333;border:none;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer}
-.create-btn{background:#272727;padding:8px 14px;border-radius:20px;white-space:nowrap;cursor:pointer;border:1px solid #444}
-.bell{font-size:20px;position:relative}
-.bell b{position:absolute;top:-6px;right:-8px;background:red;font-size:10px;padding:2px 5px;border-radius:10px}
-.avatar{width:32px;height:32px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.main{display:flex}
-.sidebar{width:72px;background:#0f0f0f;padding-top:10px;display:flex;flex-direction:column;gap:4px;align-items:center;position:sticky;top:58px;height:calc(100vh - 58px)}
-.side-item{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:4px;padding:10px 4px;width:100%;cursor:pointer;border-radius:10px;position:relative}
-.side-item:hover{background:#272727}
-.side-item span:first-child{font-size:20px}
-/* Studio তে কোনো লাল গোল নাই */
-.content{flex:1;min-width:0;padding:0 12px 30px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;white-space:nowrap;scrollbar-width:none}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f0f0f;color:#fff;font-family:Roboto,"Hind Siliguri",Arial,sans-serif}
+a{color:#fff;text-decoration:none}
+/* HEADER */
+.header{display:flex;align-items:center;gap:14px;padding:10px 16px;position:sticky;top:0;background:#0f0f0f;z-index:100}
+.logo{height:32px;object-fit:contain}
+.header .spacer{flex:1}
+.header-icon{font-size:22px;cursor:pointer}
+.create-btn{background:#272727;color:#fff;border:1px solid #444;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:14px;white-space:nowrap}
+.create-btn b{font-size:16px}
+#userAvatar{width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer;border:1px solid #333}
+.search-desktop{display:none;flex:1;max-width:600px;margin:0 auto}
+.search-desktop input{width:100%;padding:10px 16px;background:#121212;border:1px solid #303030;border-radius:20px 0 0 20px;color:#fff;outline:none}
+.search-desktop button{padding:10px 18px;background:#222;border:1px solid #303030;border-left:0;border-radius:0 20px 20px 0;color:#fff;cursor:pointer}
+/* CHIPS */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;position:sticky;top:52px;background:#0f0f0f;z-index:90}
 .chips::-webkit-scrollbar{display:none}
-.chip{background:#272727;padding:8px 14px;border-radius:8px;font-size:14px;cursor:pointer;flex-shrink:0}
-.chip.active{background:#fff;color:#000;font-weight:bold}
-.apk-btn{background:#00c853;color:#fff;text-align:center;padding:11px;font-weight:900;border-radius:8px;margin:4px 0 14px;cursor:pointer;font-size:18px;display:block}
-.video-grid{display:grid;gap:16px;grid-template-columns:1fr}
-@media(min-width:600px){ .video-grid{grid-template-columns:1fr 1fr} }
-@media(min-width:1000px){ .video-grid{grid-template-columns:1fr 1fr 1fr} .sidebar{width:200px;align-items:flex-start;padding-left:8px} .side-item{flex-direction:row;gap:14px;font-size:14px;padding:10px} }
-@media(min-width:1400px){ .video-grid{grid-template-columns:1fr 1fr 1fr 1fr} }
-.card{cursor:pointer}
-.card img,.card video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#222}
-.card h3{font-size:15px;margin:8px 0 4px}
-.card p{color:#aaa;font-size:13px;margin:0}
-.shorts-title{font-size:18px;font-weight:bold;margin:22px 0 12px}
-.shorts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media(min-width:1000px){ .shorts-grid{grid-template-columns:repeat(5,1fr)} }
-.short-card{cursor:pointer}
-.short-card img,.short-card video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#222}
-.short-card p{font-size:12px;color:#ddd;margin:6px 0}
+.chips button{background:#272727;color:#fff;border:0;padding:8px 14px;border-radius:8px;white-space:nowrap;font-size:14px;cursor:pointer}
+.chips button.active{background:#fff;color:#000}
+/* LAYOUT */
+.main{display:flex}
+.sidebar{display:none;width:72px;flex-direction:column;align-items:center;gap:22px;padding:16px 0;position:sticky;top:110px;height:100vh}
+.sidebar a{display:flex;flex-direction:column;align-items:center;font-size:10px;gap:5px;color:#fff}
+/* Studio - লাল গোল / লাল বর্ডার তুলে দেওয়া হইছে, Studio থাকবে */
+.sidebar .studio{padding:8px;font-size:18px;line-height:1}
+.content{flex:1;min-width:0}
+/* DOWNLOAD APK */
+.download-apk{position:fixed;right:0;top:120px;background:#00c853;color:#fff;font-weight:800;padding:10px 14px;border-radius:8px 0 0 8px;z-index:150;box-shadow:0 4px 15px rgba(0,0,0,.5);font-size:14px}
+/* VIDEO GRID */
+.video-grid{display:grid;grid-template-columns:1fr;gap:0}
+.video-card{cursor:pointer}
+.thumb{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.duration{position:absolute;right:8px;bottom:8px;background:#000d;padding:3px 5px;border-radius:4px;font-size:12px;font-weight:600}
+.v-info{display:flex;gap:10px;padding:12px 12px 18px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#7b1fa2;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.v-text{flex:1;min-width:0}
+.v-text b{display:block;font-size:16px;line-height:1.35;font-weight:600}
+.v-text span{display:block;color:#aaa;font-size:13px;margin-top:4px}
+.dots{font-size:22px;color:#fff;padding:0 4px}
+/* SHORTS */
+.shorts-title{padding:16px;font-weight:700;display:flex;gap:8px;align-items:center}
+.shorts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 8px 20px}
+.short-card{position:relative;aspect-ratio:9/16;background:#222;border-radius:10px;overflow:hidden;cursor:pointer}
+.short-card video,.short-card img{width:100%;height:100%;object-fit:cover}
+.short-info{position:absolute;bottom:0;left:0;right:0;padding:30px 8px 8px;background:linear-gradient(transparent,#000d);font-size:13px}
+/* ACCOUNT MENU */
+.account-menu{display:none;position:fixed;top:60px;right:12px;background:#212121;border:1px solid #333;border-radius:12px;padding:12px;width:260px;z-index:400}
+.account-menu.show{display:block}
+.account-menu .acc-top{display:flex;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid #333}
+.account-menu .acc-top img{width:40px;height:40px;border-radius:50%}
+.account-menu button{width:100%;margin-top:8px;padding:10px;border:0;border-radius:8px;background:#333;color:#fff;cursor:pointer}
+.account-menu button.red{background:#c00}
+/* PLAYER */
+.player{display:none;position:fixed;inset:0;background:#000;z-index:300;flex-direction:column}
+.player-top{padding:14px;display:flex;justify-content:space-between;align-items:center}
+.player-top button{background:#272727;color:#fff;border:0;padding:8px 14px;border-radius:8px}
+.player video{width:100%;max-height:75vh;background:#000}
+.player-title{padding:14px;font-size:16px}
+@media(min-width:700px){
+.search-desktop{display:flex}
+.video-grid{grid-template-columns:repeat(2,1fr);gap:16px;padding:12px}
+.thumb{border-radius:12px}
+.shorts-grid{grid-template-columns:repeat(4,1fr);padding:0 12px 20px}
+.sidebar{display:flex}
+}
+@media(min-width:1100px){
+.video-grid{grid-template-columns:repeat(3,1fr)}
+.sidebar{width:200px;align-items:flex-start;padding-left:18px}
+.sidebar a{flex-direction:row;font-size:14px;gap:12px}
+.logo{height:36px}
+}
+@media(min-width:1500px){.video-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="menu">☰</div>
-  <div class="logo" onclick="location.href='index.html'">B<span>Chitro</span></div>
-  <div class="search-wrap"><input placeholder="Search..."><button>🔍</button></div>
-  <div class="create-btn" onclick="location.href='upload.html'"><b>+</b> Create</div>
-  <div class="bell">🔔<b>29</b></div>
-  <div class="avatar">B</div>
+<header class="header">
+<img src="logo.png" class="logo" alt="BChitro">
+<div class="search-desktop"><input id="searchPc" placeholder="Search"><button onclick="doSearchPc()">🔍</button></div>
+<div class="spacer"></div>
+<span class="header-icon" onclick="document.getElementById('searchMobile').focus()">🔍</span>
+<!-- + Create বাটন - এইটাই আপলোড বাটন -->
+<a href="upload.html" class="create-btn"><b>+</b> Create</a>
+<span class="header-icon">🔔</span>
+<img id="userAvatar" src="https://via.placeholder.com/36" alt="You" onclick="toggleAccountMenu()">
 </header>
-
-<div class="main">
-  <!-- LEFT SIDEBAR -->
-  <div class="sidebar">
-    <div class="side-item"><span>🏠</span><span>Home</span></div>
-    <div class="side-item"><span>⚡</span><span>Shorts</span></div>
-    <div class="side-item"><span>📺</span><span>Subscriptions</span></div>
-    <div class="side-item"><span>👤</span><span>You</span></div>
-    <div class="side-item"><span>🕒</span><span>History</span></div>
-    <!-- Studio থাকবে, লাল গোল থাকবে না, New Text ও থাকবে না -->
-    <div class="side-item"><span>🎬</span><span>Studio</span></div>
-  </div>
-
-  <div class="content">
-    <div class="chips">
-      <div class="chip active">All</div><div class="chip">Music</div><div class="chip">Mixes</div><div class="chip">Baul</div><div class="chip">News</div><div class="chip">Live</div><div class="chip">Music Industry</div><div class="chip">Lofi</div><div class="chip">Folk</div>
-    </div>
-
-    <a class="apk-btn" href="https://drive.google.com/uc?export=download&id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG">Download Apk</a>
-
-    <div id="videoGrid" class="video-grid"><p style="color:#aaa">ভিডিও লোড হচ্ছে...</p></div>
-
-    <div class="shorts-title">⚡ Shorts</div>
-    <div id="shortsGrid" class="shorts-grid"></div>
-
-    <div id="moreVideos" class="video-grid" style="margin-top:20px"></div>
-  </div>
+<!-- ACCOUNT MENU - ছবিতে ক্লিক করলে -->
+<div class="account-menu" id="accountMenu">
+<div class="acc-top">
+<img id="menuAvatar" src="https://via.placeholder.com/40">
+<div><b id="menuName">Guest</b><div id="menuEmail" style="font-size:12px;color:#aaa">Not signed in</div></div>
 </div>
-
+<button onclick="switchAccount()">🔄 অন্য Gmail দিয়ে ঢুকুন</button>
+<button onclick="signOutUser()">🚪 Sign Out</button>
+<button onclick="toggleAccountMenu()">❌ বন্ধ করুন</button>
+</div>
+<a class="download-apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download">Download Apk</a>
+<div class="chips">
+<button data-cat="সব">Subscribed</button>
+<button class="active" data-cat="সব">All</button>
+<button data-cat="Music">Music</button>
+<button data-cat="ইসলামিক">Islamic</button>
+<button data-cat="নাটক">Drama</button>
+<button data-cat="ফানি">Funny</button>
+<button data-cat="Baul">Baul</button>
+<button data-cat="News">News</button>
+<button data-cat="Live">Live</button>
+</div>
+<input id="searchMobile" placeholder="🔍 Search" style="display:block;width:calc(100% - 32px);margin:8px 16px;padding:11px;background:#121212;border:1px solid #303030;border-radius:20px;color:#fff;outline:none">
+<div class="main">
+<div class="sidebar">
+<a href="#"><span>🏠</span> Home</a>
+<a href="#"><span>▶️</span> Shorts</a>
+<a href="#"><span>📺</span> Subscribed</a>
+<a href="#"><span>👤</span> You</a>
+<a href="studio.html" title="Studio"><span class="studio">≡</span> studio</a>
+</div>
+<div class="content">
+<p id="status" style="text-align:center;color:#aaa;padding:10px;font-size:13px">Loading...</p>
+<div id="videos" class="video-grid"></div>
+<div id="shortSection" style="display:none">
+<div class="shorts-title">🔥 Shorts</div>
+<div id="shorts" class="shorts-grid"></div>
+</div>
+</div>
+</div>
+<div class="player" id="player">
+<div class="player-top"><button onclick="closePlayer()">← Back</button><b>BChitro</b></div>
+<video id="mainPlayer" controls playsinline></video>
+<div class="player-title" id="playerTitle"></div>
+</div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-async function loadFirebase(){
-  try{
-    const q = query(collection(db, "videos"), orderBy("createdAt","desc"));
-    const snap = await getDocs(q);
-    const videos = [];
-    snap.forEach(d=>videos.push({id:d.id, ...d.data()}));
-    let local = JSON.parse(localStorage.getItem("bchitro_videos") || "[]");
-    let all = videos.length>0 ? videos : local.map((v,idx)=>({...v, _idx:idx}));
-    const grid = document.getElementById("videoGrid");
-    grid.innerHTML = "";
-    all.slice(0,4).forEach((v,idx)=>{
-      let realIdx = v._idx !== undefined ? v._idx : idx;
-      let url = v.url || v.videoUrl;
-      grid.innerHTML += `<div class="card" onclick="location.href='watch.html?id=${realIdx}'">
-        ${url?.includes(".mp4") ? `<video src="${url}" muted></video>` : `<img src="${url}">`}
-        <h3>${v.title||"BChitro Video"}</h3><p>❤️ ${v.likes||0} • 💬 ${(v.comments||[]).length} • BChitro</p>
-      </div>`;
-    });
-    const sq = query(collection(db, "shorts"), orderBy("createdAt","desc"));
-    const ssnap = await getDocs(sq).catch(()=>null);
-    let shorts = [];
-    if(ssnap){ ssnap.forEach(d=>shorts.push(d.data())); }
-    if(shorts.length===0) shorts = all.slice(0,3);
-    const sg = document.getElementById("shortsGrid");
-    sg.innerHTML = "";
-    shorts.forEach(s=>{
-      sg.innerHTML += `<div class="short-card" onclick="location.href='watch.html?id=0'">
-        ${s.url?.includes(".mp4") ? `<video src="${s.url}" muted></video>` : `<img src="${s.url||'https://via.placeholder.com/300x500'}">`}
-        <p>${s.title||"Shorts"}</p></div>`;
-    });
-  }catch(e){
-    let local = JSON.parse(localStorage.getItem("bchitro_videos") || "[]");
-    const grid = document.getElementById("videoGrid");
-    if(local.length===0) grid.innerHTML = `<p style="color:#aaa">এখনো কোনো ভিডিও নাই। উপরে + Create থেকে আপলোড করো।</p>`;
-    else grid.innerHTML = local.map((v,i)=>`<div class="card" onclick="location.href='watch.html?id=${i}'"><video src="${v.url}" muted></video><h3>${v.title}</h3><p>❤️ ${v.likes}</p></div>`).join("");
-  }
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyDATIYzk0jvhOXiZvmYqm9TH2pD_-_JJeo",authDomain:"bchitro-app.firebaseapp.com",projectId:"bchitro-app",storageBucket:"bchitro-app.firebasestorage.app",messagingSenderId:"1062624749538",appId:"1:1062624749538:web:afce76a47133604a223bbb"};
+const app=initializeApp(firebaseConfig);const db=getFirestore(app);const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+let videos=[],shorts=[],activeCat="সব";const el=id=>document.getElementById(id);
+let autoTried=false;
+onAuthStateChanged(auth,(user)=>{
+if(user){
+el("userAvatar").src=user.photoURL||"https://via.placeholder.com/36";
+el("menuAvatar").src=user.photoURL||"https://via.placeholder.com/40";
+el("menuName").textContent=user.displayName||"User";
+el("menuEmail").textContent=user.email||"";
+}else{
+if(!autoTried){ autoTried=true; }
 }
-loadFirebase();
+});
+window.toggleAccountMenu=()=>{
+const m=el("accountMenu");
+if(m.classList.contains("show")){m.classList.remove("show");return}
+if(!auth.currentUser){switchAccount();return}
+m.classList.add("show");
+};
+window.switchAccount=async()=>{
+provider.setCustomParameters({prompt:'select_account'});
+try{await signInWithPopup(auth,provider);el("accountMenu").classList.remove("show")}catch(e){}
+};
+window.signOutUser=async()=>{await signOut(auth);el("accountMenu").classList.remove("show");el("userAvatar").src="https://via.placeholder.com/36";el("menuName").textContent="Guest";el("menuEmail").textContent="Not signed in"};
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function titleOf(v){return v.customTitle?.trim()||v.title||"BChitro Video"}
+function duration(ms){if(!ms||ms<=0)return"";const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function dateStr(v){if(!v.createdAt?.toDate)return "•";return v.createdAt.toDate().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function loadVideos(){
+const q=query(collection(db,"videos"),where("visibility","==","public"),limit(30));
+onSnapshot(q,s=>{ videos=s.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.visibility==="public"&&typeof v.videoUrl==="string"); renderVideos(); });
+}
+function loadShorts(){
+const q=query(collection(db,"shorts"),where("visibility","==","public"),limit(20));
+onSnapshot(q,s=>{shorts=s.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.visibility==="public"&&typeof v.videoUrl==="string");renderShorts()});
+}
+function renderVideos(){
+const search=((el("searchMobile").value||"")+" "+(el("searchPc").value||"")).toLowerCase();
+const list=videos.filter(v=>{const t=(titleOf(v)+" "+v.channelName+" "+(v.category||"")).toLowerCase();return (activeCat==="সব"||v.category===activeCat)&&t.includes(search.trim())});
+el("status").textContent=list.length?list.length+" videos":"No video found";
+el("videos").innerHTML=list.map(v=>`
+<div class="video-card" data-id="${safe(v.id)}">
+<div class="thumb">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" loading="lazy">`:`<div style="padding:70px;text-align:center">▶️</div>`}<span class="duration">${safe(duration(v.durationMs))}</span></div>
+<div class="v-info">
+<div class="avatar">${v.channelPhoto?`<img src="${safe(v.channelPhoto)}">`:(v.channelName||"B")[0]}</div>
+<div class="v-text"><b>${safe(titleOf(v))}</b><span>${safe(v.channelName)} • ${safe(v.views||"0 views")} • ${dateStr(v)}</span></div>
+<span class="dots">⋮</span>
+</div>
+</div>`).join("");
+}
+function renderShorts(){
+el("shortSection").style.display=shorts.length?"block":"none";
+el("shorts").innerHTML=shorts.map(v=>`<div class="short-card" data-id="${safe(v.id)}"><video src="${safe(v.videoUrl)}" muted playsinline preload="metadata"></video><div class="short-info">${safe(titleOf(v))}</div></div>`).join("");
+}
+function play(u,t){const p=el("player");const vi=el("mainPlayer");vi.pause();vi.src=u;el("playerTitle").textContent=t;p.style.display="flex";vi.play().catch(()=>{})}
+window.closePlayer=()=>{const vi=el("mainPlayer");vi.pause();vi.removeAttribute("src");vi.load();el("player").style.display="none"};
+window.doSearchPc=()=>{renderVideos()};
+el("videos").addEventListener("click",e=>{const c=e.target.closest(".video-card");if(c){const v=videos.find(x=>x.id===c.dataset.id);if(v)play(v.videoUrl,titleOf(v))}});
+el("shorts").addEventListener("click",e=>{const c=e.target.closest(".short-card");if(c){const v=shorts.find(x=>x.id===c.dataset.id);if(v)play(v.videoUrl,titleOf(v))}});
+el("searchMobile").addEventListener("input",renderVideos);
+el("searchPc").addEventListener("input",renderVideos);
+document.querySelectorAll(".chips button").forEach(b=>{b.addEventListener("click",()=>{document.querySelectorAll(".chips button").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeCat=b.dataset.cat;renderVideos()})});
+loadVideos();loadShorts();
 </script>
 </body>
 </html>
