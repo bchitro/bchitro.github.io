@@ -6,47 +6,91 @@
 <title>BChitro</title>
 <style>
 body{font-family:sans-serif;background:#0f0f0f;color:white;margin:0}
-header{background:#000;padding:14px;text-align:center;font-size:26px;font-weight:bold;color:#ff0000;position:sticky;top:0;z-index:10;cursor:pointer}
-header span{color:white}
-.upload-box{background:#1f1f1f;margin:12px;padding:14px;border-radius:12px;text-align:center}
-button{background:#ff0000;color:white;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;margin:4px}
-input{padding:10px;border-radius:10px;border:none;width:90%;margin:5px;background:#2a2a2a;color:white}
+header{background:#000;padding:10px 12px;position:sticky;top:0;z-index:20}
+.top-row{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:bold;color:#ff0000;cursor:pointer}
+.logo span{color:white}
+.top-actions{display:flex;gap:8px;align-items:center}
+.create-btn{background:#222;color:white;border:1px solid #444;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:14px}
+.create-btn b{font-size:18px}
+.search-bar{display:flex;gap:6px;margin-top:10px}
+.search-bar input{flex:1;padding:9px;border-radius:20px;border:none;background:#222;color:white}
+.search-bar button{background:#333;border-radius:50%;width:38px;height:38px;border:none;color:white;cursor:pointer}
+.apk-btn{background:#00c853;color:white;text-align:center;padding:10px;font-weight:bold;border-radius:8px;margin:10px 12px;cursor:pointer;font-size:16px}
+button{cursor:pointer}
 .card{background:#1f1f1f;margin:12px;border-radius:12px;overflow:hidden;cursor:pointer}
 .card video,.card img{width:100%;display:block}
 .card h3{padding:0 12px}
-.back{background:#333;margin:12px}
+.card p{padding:0 12px 12px;color:#aaa;font-size:13px}
 .watch video,.watch img{width:100%;border-radius:12px}
 .watch{padding:12px}
-.action-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.action-row button{background:#2a2a2a}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-row button{background:#2a2a2a;color:white;border:none;padding:9px 16px;border-radius:20px}
 .comment{background:#2a2a2a;padding:8px;border-radius:8px;margin-top:6px;font-size:14px}
 .small-card{display:flex;gap:10px;background:#1f1f1f;margin:10px 12px;border-radius:10px;overflow:hidden;cursor:pointer}
 .small-card video,.small-card img{width:150px;height:90px;object-fit:cover}
 .small-card p{font-size:14px}
+.upload-page{padding:15px}
+.upload-box{background:#1f1f1f;padding:18px;border-radius:12px;text-align:center}
+.upload-box input{width:90%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;color:white;margin:6px}
+.upload-box button{background:#ff0000;color:white;border:none;padding:10px 20px;border-radius:20px}
 </style>
 </head>
 <body>
 
-<header onclick="goHome()">B<span>Chitro</span></header>
+<header>
+  <div class="top-row">
+    <div class="logo" onclick="goHome()">B<span>Chitro</span></div>
+    <div class="top-actions">
+      <!-- এইটাই আপলোড বাটন - Download Apk এর উপরে -->
+      <div class="create-btn" onclick="openUpload()"><b>+</b> Create</div>
+      <div style="font-size:22px">🔔 <span style="font-size:12px;background:red;padding:2px 6px;border-radius:10px">29</span></div>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input placeholder="Search...">
+    <button>🔍</button>
+  </div>
+</header>
 
-<div id="home">
-  <div class="upload-box">
-    <h3>ভিডিও / ছবি আপলোড করো</h3>
+<!-- Download Apk - আগের মতোই -->
+<div class="apk-btn" onclick="alert('Apk আসতেছে...')">Download Apk</div>
+
+<!-- 1. HOME -->
+<div id="home"><div id="list"></div></div>
+
+<!-- 2. WATCH -->
+<div id="watchPage" style="display:none"></div>
+
+<!-- 3. UPLOAD - + Create ক্লিক করলে আসবে -->
+<div id="uploadPage" style="display:none">
+  <div class="upload-page"><div class="upload-box">
+    <h2>ভিডিও / ছবি আপলোড করো</h2>
     <input type="text" id="title" placeholder="ভিডিওর টাইটেল লেখো...">
     <br><input type="file" id="fileInput" accept="video/*,image/*">
     <br><button onclick="uploadFile()">আপলোড করো</button>
     <p id="status"></p>
-  </div>
-  <div id="list"></div>
+    <button style="background:#333" onclick="goHome()">⬅ Back</button>
+  </div></div>
 </div>
-
-<div id="watchPage" style="display:none"></div>
 
 <script>
 const cloudName = "uyy0f1li";
 const preset = "bchitro_unsigned";
 let videos = JSON.parse(localStorage.getItem("bchitro_videos") || "[]");
 
+function goHome(){
+  document.getElementById("home").style.display="block";
+  document.getElementById("watchPage").style.display="none";
+  document.getElementById("uploadPage").style.display="none";
+  showHome();
+}
+function openUpload(){
+  document.getElementById("home").style.display="none";
+  document.getElementById("watchPage").style.display="none";
+  document.getElementById("uploadPage").style.display="block";
+  window.scrollTo(0,0);
+}
 async function uploadFile(){
   const file = document.getElementById("fileInput").files[0];
   const title = document.getElementById("title").value || "BChitro Video";
@@ -61,30 +105,27 @@ async function uploadFile(){
     videos.unshift({title:title, url:data.secure_url, type:data.resource_type, likes:0, comments:[]});
     localStorage.setItem("bchitro_videos", JSON.stringify(videos));
     document.getElementById("status").innerText = "হয়ে গেছে! Cloudinary তে জমা হইছে";
-    showHome();
+    setTimeout(()=>goHome(), 800);
   } else { document.getElementById("status").innerText = "ভুল হইছে"; }
 }
-
 function showHome(){
-  document.getElementById("home").style.display="block";
-  document.getElementById("watchPage").style.display="none";
   const list = document.getElementById("list");
   list.innerHTML = "";
+  if(videos.length===0){ list.innerHTML = `<p style="text-align:center;color:#aaa;padding:30px">এখনো কোনো ভিডিও নাই<br>উপরে + Create এ ক্লিক করে আপলোড করো</p>`; return; }
   videos.forEach((v,i)=>{
     list.innerHTML += `<div class="card" onclick="openVideo(${i})">
       ${v.type==="video" ? `<video src="${v.url}" muted></video>` : `<img src="${v.url}">`}
-      <h3>${v.title}</h3><p style="padding:0 12px 12px;color:#aaa">❤️ ${v.likes} লাইক • 💬 ${v.comments.length} কমেন্ট • দেখতে ক্লিক করো</p>
+      <h3>${v.title}</h3><p>❤️ ${v.likes} লাইক • 💬 ${v.comments.length} কমেন্ট</p>
     </div>`;
   });
 }
-
 function openVideo(i){
   const v = videos[i];
   document.getElementById("home").style.display="none";
+  document.getElementById("uploadPage").style.display="none";
   const w = document.getElementById("watchPage");
   w.style.display="block";
   window.scrollTo(0,0);
-  // নিচে অন্য ভিডিওগুলো
   let others = "";
   videos.forEach((ov,oi)=>{
     if(oi===i) return;
@@ -94,7 +135,7 @@ function openVideo(i){
     </div>`;
   });
   w.innerHTML = `
-    <button class="back" onclick="goHome()">⬅ Back</button>
+    <button style="background:#333;color:white;border:none;padding:9px 16px;border-radius:20px;margin:12px" onclick="goHome()">⬅ Back</button>
     <div class="watch">
       ${v.type==="video" ? `<video src="${v.url}" controls autoplay></video>` : `<img src="${v.url}">`}
       <h2>${v.title}</h2>
@@ -103,15 +144,12 @@ function openVideo(i){
         <button onclick="shareVideo('${v.url}')">🔗 শেয়ার</button>
       </div>
       <h3>কমেন্ট</h3>
-      <input id="cmt" placeholder="কমেন্ট লেখো...">
-      <button onclick="addComment(${i})">কমেন্ট করো</button>
+      <input id="cmt" placeholder="কমেন্ট লেখো..." style="padding:10px;border-radius:10px;border:none;background:#2a2a2a;color:white;width:90%">
+      <button style="background:#ff0000;color:white;border:none;padding:10px 18px;border-radius:20px;margin-top:6px" onclick="addComment(${i})">কমেন্ট করো</button>
       ${v.comments.map(c=>`<div class="comment">${c}</div>`).join("")}
     </div>
-    <h3 style="padding:0 12px">আরো ভিডিও 👇 স্ক্রল করো</h3>
-    ${others}
-  `;
+    <h3 style="padding:0 12px">আরো ভিডিও 👇 স্ক্রল করো</h3>${others}`;
 }
-function goHome(){ showHome(); }
 function likeVideo(i){ videos[i].likes++; localStorage.setItem("bchitro_videos", JSON.stringify(videos)); openVideo(i); }
 function addComment(i){
   const inp = document.getElementById("cmt");
