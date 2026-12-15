@@ -38,7 +38,7 @@ button{font-family:inherit}
 .scrim{display:none;position:fixed;inset:var(--h) 0 0 0;background:#0009;z-index:240}
 .scrim.show{display:block}
 /* MAIN */
-.content{padding-top:var(--h);padding-bottom:64px;min-height:100vh}
+.content{padding-top:var(--h);padding-bottom:0;min-height:100vh}
 .chips{display:flex;gap:12px;overflow-x:auto;padding:12px 12px;scrollbar-width:none;position:sticky;top:var(--h);background:var(--bg);z-index:100}
 .chips::-webkit-scrollbar{display:none}
 .chips button{background:var(--bg2);color:#fff;border:0;padding:0 12px;height:32px;border-radius:8px;white-space:nowrap;font-size:14px;font-weight:500;cursor:pointer}
@@ -83,13 +83,8 @@ button{font-family:inherit}
 .acc-top img{width:40px;height:40px;border-radius:50%}
 .account-menu button{display:block;width:100%;margin-top:6px;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#fff;cursor:pointer;text-align:left;font-size:14px}
 .account-menu button:hover{background:var(--hover)}
-/* BOTTOM NAV (mobile) */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;justify-content:space-around;align-items:center;background:var(--bg);border-top:1px solid var(--line);z-index:200}
-.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;flex:1}
-.bottom-nav a span{font-size:20px}
-.bottom-nav a.active{font-weight:700}
 /* DOWNLOAD APK (floating) */
-.download-apk{position:fixed;right:0;bottom:80px;background:#00c853;color:#fff;font-weight:800;padding:10px 14px;border-radius:8px 0 0 8px;z-index:150;box-shadow:0 4px 15px #0008;font-size:14px}
+.download-apk{position:fixed;right:0;bottom:20px;background:#00c853;color:#fff;font-weight:800;padding:10px 14px;border-radius:8px 0 0 8px;z-index:150;box-shadow:0 4px 15px #0008;font-size:14px}
 /* DESKTOP */
 @media(min-width:700px){
 .search-box{display:flex}
@@ -98,8 +93,6 @@ button{font-family:inherit}
 .thumb{border-radius:12px}
 .v-info{padding:12px 0 20px}
 .short-card{flex-basis:200px}
-.bottom-nav{display:none}
-.content{padding-bottom:0}
 .download-apk{bottom:auto;top:120px}
 }
 @media(min-width:900px){
