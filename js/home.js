@@ -2,6 +2,7 @@ import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,ti
 import {collection,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
 let videos=[],shorts=[],activeCat="সব",loaded=false;
+const qs=new URLSearchParams(location.search).get("q");if(qs){el("searchPc").value=qs;el("searchMobile").value=qs}
 
 /* ---------- ACCOUNT ---------- */
 el("userAvatar").src=NOAV;el("menuAvatar").src=NOAV;
