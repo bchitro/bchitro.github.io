@@ -1,0 +1,48 @@
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0f0f0f;color:#fff;font-family:Roboto,"Hind Siliguri",Arial,sans-serif;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+.top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:50;background:linear-gradient(#000a,transparent)}
+.tb{width:40px;height:40px;border:0;border-radius:50%;background:#0006;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.feed{position:fixed;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slide{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center;background:#0f0f0f}
+.vwrap{position:relative;width:100%;height:100%;background:#000;overflow:hidden}
+.vwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.pp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:#0008;display:none;align-items:center;justify-content:center;font-size:30px;pointer-events:none}
+.vwrap.paused .pp{display:flex}
+.s-info{position:absolute;left:0;right:76px;bottom:0;padding:48px 14px 18px;background:linear-gradient(transparent,#000b);pointer-events:none}
+.s-info a{pointer-events:auto;font-weight:700;font-size:15px}
+.s-title{margin-top:6px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-act{position:absolute;right:8px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.s-act button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;font-size:12px;cursor:pointer}
+.s-act button i{font-style:normal;width:48px;height:48px;border-radius:50%;background:#0007;display:flex;align-items:center;justify-content:center;font-size:22px}
+.s-act button.on i{background:#fff;color:#000}
+.msg{height:100%;display:flex;align-items:center;justify-content:center;color:#aaa}
+.apk{position:fixed;right:0;top:64px;background:#00c853;color:#fff;font-weight:800;padding:8px 12px;border-radius:8px 0 0 8px;z-index:60;font-size:13px}
+/* comments sheet */
+.shade{display:none;position:fixed;inset:0;background:#0008;z-index:70}
+.shade.show{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:520px;height:70vh;background:#212121;border-radius:16px 16px 0 0;z-index:80;display:flex;flex-direction:column;transition:transform .25s}
+.sheet.show{transform:translate(-50%,0)}
+.sh-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #333;font-size:16px}
+.sh-head button{background:none;border:0;font-size:18px;cursor:pointer}
+.sh-list{flex:1;overflow-y:auto;padding:12px 16px}
+.c{display:flex;gap:10px;margin-bottom:16px}
+.c .av{width:32px;height:32px;border-radius:50%;background:#7b1fa2;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.c .av img{width:100%;height:100%;object-fit:cover}
+.c .w{font-size:12px;font-weight:600}.c .w span{color:#aaa;font-weight:400;margin-left:6px}
+.c p{font-size:14px;line-height:1.5;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+.sh-new{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #333}
+.sh-new input{flex:1;min-width:0;height:40px;padding:0 14px;border:0;border-radius:20px;background:#333;color:#fff;font-size:15px;outline:none}
+.sh-new button{border:0;border-radius:20px;background:#3ea6ff;color:#000;font-weight:600;padding:0 16px;cursor:pointer}
+/* desktop: মাঝখানে 9:16 */
+@media(min-width:700px){
+.vwrap{width:auto;height:calc(100% - 32px);aspect-ratio:9/16;border-radius:16px}
+.s-act{right:-72px}
+.s-act button i{background:#272727}
+.s-info{right:0}
+.vwrap{overflow:visible}
+.vwrap video{border-radius:16px}
+.s-info{border-radius:0 0 16px 16px}
+     }
