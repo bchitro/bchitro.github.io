@@ -52,4 +52,8 @@ body .content{margin-left:0!important}
 @media(min-width:700px){.w-pad{padding:12px 24px}.w-title{font-size:20px}.player-wrap{border-radius:12px;overflow:hidden}.w-main{padding:24px 0 0 24px}.w-main .w-pad{padding:12px 0}}
 @media(min-width:1000px){.watch{grid-template-columns:minmax(0,1fr) 402px}.w-side{padding:24px 24px 24px 24px}}
 @media(max-width:699px){.rel .thumb{flex-basis:150px;width:150px}.w-side{padding:12px}}
-                
+/* মোবাইল/ট্যাবলেটে স্ক্রল করলেও ভিডিও উপরে স্থির থাকবে */
+@media(max-width:999px){
+.w-main{display:contents}
+.player-wrap{position:sticky;top:var(--h);z-index:50}
+}
