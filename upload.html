@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload - BChitro</title>
+<link rel="stylesheet" href="css/upload.css">
+</head>
+<body>
+<header class="bar">
+  <a class="ib" href="index.html" aria-label="Back">←</a>
+  <a href="index.html"><img src="logo.png" class="logo" alt="BChitro"></a>
+  <b class="ttl">Upload</b>
+  <img id="me" class="me" alt="">
+</header>
+
+<main class="box">
+  <!-- ধাপ ১: সাইন-ইন -->
+  <section id="stLogin" class="card center" hidden>
+    <div class="big">🔒</div>
+    <p>ভিডিও আপলোড করতে আগে সাইন-ইন করুন</p>
+    <button class="btn" id="loginBtn">Gmail দিয়ে ঢুকুন</button>
+  </section>
+
+  <!-- ধাপ ২: ফাইল বাছাই -->
+  <section id="stPick" class="card center" hidden>
+    <label class="drop" id="drop">
+      <div class="big">⬆️</div>
+      <p>ভিডিও ফাইল বাছাই করুন</p>
+      <small>MP4, WebM, MOV</small>
+      <input type="file" id="file" accept="video/*" hidden>
+      <span class="btn">Select file</span>
+    </label>
+  </section>
+
+  <!-- ধাপ ৩: ডিটেইলস -->
+  <section id="stForm" class="card" hidden>
+    <div class="grid">
+      <div>
+        <div class="pv"><video id="pv" controls playsinline muted></video></div>
+        <div class="kind" id="kind"></div>
+        <label class="lb">Thumbnail</label>
+        <div class="th"><img id="thImg" alt=""><label class="btn sm">Change<input type="file" id="thFile" accept="image/*" hidden></label></div>
+      </div>
+      <div>
+        <label class="lb" for="title">Title *</label>
+        <input id="title" maxlength="100" placeholder="ভিডিওর টাইটেল">
+        <label class="lb" for="desc">Description</label>
+        <textarea id="desc" rows="4" maxlength="5000" placeholder="ভিডিও সম্পর্কে লিখুন"></textarea>
+        <label class="lb" for="cat">Category</label>
+        <select id="cat">
+          <option value="">— বাছাই করুন —</option>
+          <option value="Music">Music</option>
+          <option value="ইসলামিক">Islamic</option>
+          <option value="নাটক">Drama</option>
+          <option value="ফানি">Funny</option>
+          <option value="Baul">Baul</option>
+          <option value="News">News</option>
+          <option value="Live">Live</option>
+        </select>
+        <label class="lb" for="vis">Visibility</label>
+        <select id="vis">
+          <option value="public">Public — সবাই দেখবে</option>
+          <option value="private">Private — শুধু আমি</option>
+        </select>
+        <label class="lb">Type</label>
+        <div class="seg"><button type="button" data-k="videos" id="kV">🎬 Video</button><button type="button" data-k="shorts" id="kS">▶️ Short</button></div>
+        <p class="err" id="err"></p>
+        <div class="act"><button class="btn ghost" id="cancel">Cancel</button><button class="btn" id="publish">Publish</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- আপলোড চলছে -->
+  <section id="stProg" class="card center" hidden>
+    <p id="pTxt">আপলোড হচ্ছে...</p>
+    <div class="pbar"><i id="pFill"></i></div>
+    <small id="pPct">0%</small>
+    <button class="btn ghost" id="pCancel">বাতিল</button>
+  </section>
+
+  <!-- সফল -->
+  <section id="stDone" class="card center" hidden>
+    <div class="big">✅</div>
+    <p>আপলোড সম্পন্ন!</p>
+    <div class="act c"><a class="btn" id="viewBtn" href="index.html">দেখুন</a><a class="btn ghost" href="upload.html">আরেকটা আপলোড</a></div>
+  </section>
+</main>
+<script type="module" src="js/upload.js"></script>
+</body>
+</html>
