@@ -75,7 +75,7 @@ el("publish").onclick=async()=>{
     el("pTxt").textContent="সেভ হচ্ছে...";
     const d=await addDoc(collection(db,kind),{
       title,description:el("desc").value.trim(),category:el("cat").value,visibility:el("vis").value,
-      videoUrl,thumbnailUrl,durationMs,uid:u.uid,channelName:u.displayName||"BChitro",channelPhoto:u.photoURL||"",
+      videoUrl,thumbnailUrl,durationMs,ownerUid:u.uid,uid:u.uid,channelName:u.displayName||"BChitro",channelPhoto:u.photoURL||"",
       views:"0 views",likes:0,createdAt:serverTimestamp()
     });
     el("viewBtn").href=(kind==="shorts"?"shorts.html":"watch.html")+"?id="+d.id;
@@ -88,4 +88,3 @@ el("publish").onclick=async()=>{
   }
 };
 el("pCancel").onclick=()=>task?.cancel();
-    
