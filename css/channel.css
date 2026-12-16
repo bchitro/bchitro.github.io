@@ -1,0 +1,42 @@
+/* channel.html - style.css এর পরে লোড হবে */
+.sidebar{transform:translateX(-100%)!important;width:var(--side)!important;padding:12px!important}
+.sidebar.open{transform:none!important}
+body .content{margin-left:0!important}
+.scrim.show{display:block!important}
+.wrap{max-width:1284px;margin:0 auto}
+.banner{height:100px;background:linear-gradient(120deg,#00c853,#7b1fa2 60%,#1a237e)}
+.ch-head{display:flex;gap:16px;align-items:center;padding:16px 12px 8px}
+.ch-av{width:80px;height:80px;border-radius:50%;background:#7b1fa2;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;flex-shrink:0;overflow:hidden}
+.ch-av img{width:100%;height:100%;object-fit:cover}
+.ch-info{min-width:0;flex:1}
+.ch-info h1{font-size:22px;font-weight:700;line-height:1.3;word-break:break-word}
+.ch-info p{color:var(--mute);font-size:13px;margin-top:4px;line-height:1.5}
+.sub-btn{height:36px;padding:0 16px;border:0;border-radius:18px;background:#fff;color:#000;font-weight:600;font-size:14px;cursor:pointer;margin-top:10px}
+.sub-btn.on{background:var(--bg2);color:#fff}
+.tabs{display:flex;gap:24px;padding:0 12px;border-bottom:1px solid var(--line);position:sticky;top:var(--h);background:var(--bg);z-index:100;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;color:var(--mute);font-size:14px;font-weight:600;padding:14px 0;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.active{color:#fff;border-color:#fff}
+.sorts{display:flex;gap:8px;padding:12px}
+.sorts button{background:var(--bg2);color:#fff;border:0;height:32px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer}
+.sorts button.active{background:#fff;color:#000}
+.shorts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}
+.sc{position:relative;aspect-ratio:9/16;background:#222;border-radius:12px;overflow:hidden;display:block}
+.sc video{width:100%;height:100%;object-fit:cover;display:block}
+.sc div{position:absolute;bottom:0;left:0;right:0;padding:30px 8px 8px;background:linear-gradient(transparent,#000c);font-size:13px;font-weight:500;line-height:1.3}
+.about{padding:16px 12px;font-size:14px;line-height:1.8}
+.about h3{font-size:18px;margin-bottom:8px}
+.about p{color:#ddd;white-space:pre-wrap;margin-bottom:16px}
+.about .row{color:var(--mute)}
+.msg{padding:50px 16px;text-align:center;color:var(--mute)}
+@media(min-width:700px){
+.banner{height:160px}
+.ch-head{padding:24px 24px 12px;gap:24px}
+.ch-av{width:128px;height:128px;font-size:48px}
+.ch-info h1{font-size:32px}
+.tabs{padding:0 24px}
+.sorts{padding:12px 24px}
+.shorts-grid{grid-template-columns:repeat(4,1fr);padding:12px 24px}
+.about{padding:24px}
+}
+@media(min-width:1100px){.shorts-grid{grid-template-columns:repeat(6,1fr)}}
