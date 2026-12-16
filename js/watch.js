@@ -12,6 +12,7 @@ onAuthStateChanged(auth,u=>{
   el("menuName").textContent=u?.displayName||(u?"User":"Guest");
   el("menuEmail").textContent=u?.email||"Not signed in";
   el("cmMe").innerHTML=u?.photoURL?`<img src="${safe(u.photoURL)}" alt="">`:"B";
+  if(v)loadComments();
 });
 window.toggleAccountMenu=()=>{const m=el("accountMenu");if(m.classList.contains("show")){m.classList.remove("show");return}if(!auth.currentUser){switchAccount();return}m.classList.add("show")};
 window.switchAccount=async()=>{provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider);el("accountMenu").classList.remove("show")}catch(e){}};
@@ -69,24 +70,28 @@ function renderInfo(){
   el("desc").onclick=e=>{e.currentTarget.classList.toggle("open");e.currentTarget.querySelector(".more").textContent=e.currentTarget.classList.contains("open")?"Show less":"...more"};
 }
 
-/* ---------- COMMENTS ---------- */
-const input=el("cmInput");
+/* ---------- COMMENTS (rules: top-level comments collection) ---------- */
+const input=el("cmInput");input.maxLength=2000;
 input.addEventListener("focus",()=>el("cmBtns").classList.add("show"));
 el("cmCancel").onclick=()=>{input.value="";el("cmBtns").classList.remove("show")};
 el("cmGo").onclick=async()=>{
-  const text=input.value.trim();if(!text)return;
+  const text=input.value.trim();if(!text||!v)return;
   if(!auth.currentUser){await switchAccount();if(!auth.currentUser)return}
   const u=auth.currentUser;
   try{
-    await addDoc(collection(db,"videos",id,"comments"),{text,uid:u.uid,name:u.displayName||"User",photo:u.photoURL||"",createdAt:serverTimestamp()});
+    await addDoc(collection(db,"comments"),{videoId:id,type:"video",ownerUid:u.uid,videoOwnerUid:v.ownerUid||"",text,likes:0,dislikes:0,parentId:null,name:u.displayName||"User",photo:u.photoURL||"",createdAt:serverTimestamp()});
     input.value="";el("cmBtns").classList.remove("show");
-  }catch(e){alert("কমেন্ট করা যায়নি। Firestore rules-এ comments অনুমতি দিতে হবে।")}
+  }catch(e){alert("কমেন্ট করা যায়নি: "+(e.code||e.message))}
 };
+let unCm=null;
+const cms=c=>c.createdAt?.toMillis?.()||Date.now();
 function loadComments(){
-  onSnapshot(query(collection(db,"videos",id,"comments"),orderBy("createdAt","desc"),limit(50)),s=>{
-    el("cmHead").textContent=s.size+" Comments";
-    el("comments").innerHTML=s.docs.map(d=>{const c=d.data();return `<div class="cm"><div class="avatar">${c.photo?`<img src="${safe(c.photo)}" alt="">`:safe((c.name||"U")[0])}</div><div><div class="who">${safe(c.name||"User")}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p></div></div>`}).join("");
-  },()=>{el("cmHead").textContent="Comments"});
+  unCm?.();
+  unCm=onSnapshot(query(collection(db,"comments"),where("videoId","==",id),limit(100)),s=>{
+    const l=s.docs.map(d=>d.data()).filter(c=>!c.parentId).sort((a,b)=>cms(b)-cms(a));
+    el("cmHead").textContent=l.length+" Comments";
+    el("comments").innerHTML=l.map(c=>{const n=c.name||c.userName||"User",p=c.photo||c.userPhoto||"";return `<div class="cm"><div class="avatar">${p?`<img src="${safe(p)}" alt="">`:safe(n[0])}</div><div><div class="who">${safe(n)}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p></div></div>`}).join("");
+  },()=>{el("cmHead").textContent="Comments";el("comments").innerHTML='<div class="msg" style="padding:16px">কমেন্ট দেখতে সাইন-ইন করুন</div>'});
 }
 
 /* ---------- RELATED ---------- */
