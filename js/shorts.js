@@ -59,22 +59,24 @@ el("feed").addEventListener("click",e=>{
 });
 el("muteBtn").addEventListener("click",()=>{muted=!muted;el("muteBtn").textContent=muted?"🔇":"🔊";document.querySelectorAll("video").forEach(v=>v.muted=muted)});
 
-/* comments */
+/* comments (rules: top-level comments collection) */
+const cms=c=>c.createdAt?.toMillis?.()||Date.now();
 function openSheet(id){
   el("sheet").classList.add("show");el("shade").classList.add("show");el("shList").innerHTML="";
   unsub?.();
-  unsub=onSnapshot(query(collection(db,"shorts",id,"comments"),orderBy("createdAt","desc"),limit(50)),s=>{
-    el("shCount").textContent=s.size+" Comments";
-    el("shList").innerHTML=s.docs.map(d=>{const c=d.data();return `<div class="c"><div class="av">${c.photo?`<img src="${safe(c.photo)}" alt="">`:safe((c.name||"U")[0])}</div><div><div class="w">${safe(c.name||"User")}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p></div></div>`}).join("")||'<div class="msg" style="height:120px">কোনো কমেন্ট নেই</div>';
-  },()=>{el("shCount").textContent="Comments"});
+  unsub=onSnapshot(query(collection(db,"comments"),where("videoId","==",id),limit(100)),s=>{
+    const l=s.docs.map(d=>d.data()).filter(c=>!c.parentId).sort((a,b)=>cms(b)-cms(a));
+    el("shCount").textContent=l.length+" Comments";
+    el("shList").innerHTML=l.map(c=>{const n=c.name||c.userName||"User",p=c.photo||c.userPhoto||"";return `<div class="c"><div class="av">${p?`<img src="${safe(p)}" alt="">`:safe(n[0])}</div><div><div class="w">${safe(n)}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p></div></div>`}).join("")||'<div class="msg" style="height:120px">কোনো কমেন্ট নেই</div>';
+  },()=>{el("shCount").textContent="Comments";el("shList").innerHTML='<div class="msg" style="height:120px">কমেন্ট দেখতে সাইন-ইন করুন</div>'});
 }
 function closeSheet(){el("sheet").classList.remove("show");el("shade").classList.remove("show");unsub?.();unsub=null}
 el("shClose").onclick=closeSheet;el("shade").onclick=closeSheet;
+el("shInput").maxLength=2000;
 el("shGo").onclick=async()=>{
   const text=el("shInput").value.trim();if(!text||!cur)return;
-  if(!auth.currentUser){provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider)}catch(_){return}}
-  const u=auth.currentUser;
-  try{await addDoc(collection(db,"shorts",cur,"comments"),{text,uid:u.uid,name:u.displayName||"User",photo:u.photoURL||"",createdAt:serverTimestamp()});el("shInput").value=""}
-  catch(e){alert("কমেন্ট করা যায়নি। Firestore rules-এ shorts/comments অনুমতি দিতে হবে।")}
+  if(!auth.currentUser){provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider)}catch(_){return}openSheet(cur)}
+  const u=auth.currentUser,sv=list.find(x=>x.id===cur);
+  try{await addDoc(collection(db,"comments"),{videoId:cur,type:"short",ownerUid:u.uid,videoOwnerUid:sv?.ownerUid||"",text,likes:0,dislikes:0,parentId:null,name:u.displayName||"User",photo:u.photoURL||"",createdAt:serverTimestamp()});el("shInput").value=""}
+  catch(e){alert("কমেন্ট করা যায়নি: "+(e.code||e.message))}
 };
-    
