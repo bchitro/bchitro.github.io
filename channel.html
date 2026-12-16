@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel - BChitro</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/channel.css">
+</head>
+<body>
+<header class="header">
+  <div class="h-left">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <a href="index.html"><img src="logo.png" class="logo" alt="BChitro"></a>
+  </div>
+  <div class="search-box">
+    <form class="search-form" id="searchFormPc"><input id="searchPc" placeholder="Search" autocomplete="off"><button type="submit" aria-label="Search">🔍</button></form>
+    <button class="icon-btn mic" id="micBtn" aria-label="Voice search">🎤</button>
+  </div>
+  <div class="h-right">
+    <button class="icon-btn header-search-icon" id="openSearch" aria-label="Search">🔍</button>
+    <a href="upload.html" class="create-btn"><b>+</b> Create</a>
+    <button class="icon-btn bell" aria-label="Notifications">🔔</button>
+    <img id="userAvatar" alt="You">
+  </div>
+</header>
+<div class="mobile-search" id="mobileSearch">
+  <button class="icon-btn" id="closeSearch" aria-label="Back">←</button>
+  <form class="search-form" id="searchFormMobile"><input id="searchMobile" placeholder="Search" autocomplete="off"><button type="submit" aria-label="Search">🔍</button></form>
+</div>
+<div class="account-menu" id="accountMenu">
+  <div class="acc-top">
+    <img id="menuAvatar" alt="">
+    <div><b id="menuName">Guest</b><div id="menuEmail" style="font-size:12px;color:#aaa">Not signed in</div></div>
+  </div>
+  <button onclick="switchAccount()">🔄 অন্য Gmail দিয়ে ঢুকুন</button>
+  <a href="studio/index.html"><button>≡ BChitro Studio</button></a>
+  <button onclick="signOutUser()">🚪 Sign Out</button>
+  <button onclick="toggleAccountMenu()">❌ বন্ধ করুন</button>
+</div>
+<nav class="sidebar" id="sidebar">
+  <a href="index.html"><span>🏠</span> Home</a>
+  <a href="shorts.html"><span>▶️</span> Shorts</a>
+  <a href="subscriptions.html"><span>📺</span> Subscribed</a>
+  <hr>
+  <a href="you.html"><span>👤</span> You</a>
+  <a href="history.html"><span>🕘</span> History</a>
+  <hr>
+  <a href="studio/index.html"><span>≡</span> Studio</a>
+  <a href="upload.html"><span>➕</span> Create</a>
+  <hr>
+  <a class="apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download"><span>⬇️</span> Download Apk</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+<a class="download-apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download">Download Apk</a>
+
+<main class="content">
+  <div class="wrap">
+    <div class="banner"></div>
+    <div class="ch-head">
+      <div class="ch-av" id="chAv">B</div>
+      <div class="ch-info"><h1 id="chName">Loading...</h1><p id="chStat"></p><button class="sub-btn" id="subBtn">Subscribe</button></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="active" data-t="videos">Videos</button>
+      <button data-t="shorts">Shorts</button>
+      <button data-t="about">About</button>
+    </div>
+    <div id="tabBody"></div>
+  </div>
+</main>
+<script type="module" src="js/channel.js"></script>
+</body>
+</html>
