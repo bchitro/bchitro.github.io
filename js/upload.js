@@ -88,7 +88,7 @@ el("publish").onclick=async()=>{
     const d=await addDoc(collection(db,kind),{
       title,description:el("desc").value.trim(),category:el("cat").value,visibility:el("vis").value,
       videoUrl,thumbnailUrl,durationMs,ownerUid:u.uid,uid:u.uid,channelName:u.displayName||"BChitro",channelPhoto:u.photoURL||"",
-      publicId:r.public_id||"",views:"0 views",likes:0,createdAt:serverTimestamp()
+      publicId:r.public_id||"",createdAt:serverTimestamp()
     });
     el("viewBtn").href=(kind==="shorts"?"shorts.html":"watch.html")+"?id="+d.id;
     show("stDone");
