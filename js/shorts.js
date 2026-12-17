@@ -1,13 +1,14 @@
 import {db,auth,provider,signInWithPopup,onAuthStateChanged,safe,titleOf,timeAgo} from "./firebase.js";
 import {collection,query,where,limit,getDocs,doc,getDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getStats,setLike,recordView,myLikedShorts,fmtN} from "./engage.js";
+import {shareUrl} from "./share.js";
+import {loadStatsMap,setLike,recordView,myLikedShorts,fmtN} from "./engage.js";
 const el=id=>document.getElementById(id);
 const startId=new URLSearchParams(location.search).get("id");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
-let list=[],muted=true,cur=null,unsub=null,stats={},likedSet=new Set(),seen=new Set();
+let list=[],muted=true,cur=null,unsub=null,findS=()=>null,likedSet=new Set(),seen=new Set();
 
 async function refreshS(){
-  stats=await getStats("shortStats",list.map(x=>x.id));
+  findS=await loadStatsMap("short");
   likedSet=await myLikedShorts();
 }
 (async()=>{
@@ -32,14 +33,14 @@ onAuthStateChanged(auth,async()=>{
 
 function btn(a,icon,label,on){return `<button data-a="${a}" class="${on?"on":""}"><i>${icon}</i><span>${label}</span></button>`}
 function acts(v){
-  const id=v.id,likes=Number(stats[id]?.likes??v.likes)||0;
-  return btn("like","👍",likes?fmtN(likes):"Like",likedSet.has(id))+btn("dislike","👎","Dislike",ls.get("sdis:"+id)==="1")+btn("comment","💬","Comments")+btn("share","↗","Share");
+  const id=v.id,st=findS(v),likes=Number(st?.likes??v.likes)||0;
+  return btn("like","👍",likes?fmtN(likes):"Like",!!st&&likedSet.has(st.id))+btn("dislike","👎","Dislike",ls.get("sdis:"+id)==="1")+btn("comment","💬","Comments")+btn("share","↗","Share");
 }
 function paint(slide){const v=list.find(x=>x.id===slide.dataset.id);if(v)slide.querySelector(".s-act").innerHTML=acts(v)}
 function view(id){
-  if(seen.has(id)||!auth.currentUser)return;seen.add(id);
-  const v=list.find(x=>x.id===id);
-  if(v)recordView("short",v).then(ok=>{if(ok)stats[id]={...(stats[id]||{}),views:(Number(stats[id]?.views)||0)+1}});
+  if(seen.has(id)||!auth.currentUser)return;
+  const v=list.find(x=>x.id===id),st=v&&findS(v);if(!st)return;seen.add(id);
+  recordView("short",st).then(ok=>{if(ok)st.views=(Number(st.views)||0)+1});
 }
 function render(){
   el("feed").innerHTML=list.map(v=>{
@@ -70,23 +71,25 @@ el("feed").addEventListener("click",async e=>{
     const a=b.dataset.a;
     if(a==="like"||a==="dislike"){
       if(!auth.currentUser){provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider)}catch(_){return}await refreshS()}
+      const st=findS(v);
       try{
-        if(a==="like"){
-          const want=!likedSet.has(id);
-          await setLike("short",v,want);
-          want?likedSet.add(id):likedSet.delete(id);
-          stats[id]={...(stats[id]||{}),likes:Math.max(0,(Number(stats[id]?.likes)||0)+(want?1:-1))};
-          if(want)ls.set("sdis:"+id,"");
-        }else{
+        if(a==="dislike"){
           const want=ls.get("sdis:"+id)!=="1";
           ls.set("sdis:"+id,want?"1":"");
-          if(want&&likedSet.has(id)){await setLike("short",v,false);likedSet.delete(id);stats[id]={...(stats[id]||{}),likes:Math.max(0,(Number(stats[id]?.likes)||0)-1)}}
+          if(want&&st&&likedSet.has(st.id)){await setLike("short",st,false);likedSet.delete(st.id);st.likes=Math.max(0,(Number(st.likes)||0)-1)}
+        }else{
+          if(!st)throw new Error("এই Short-এর পরিসংখ্যান এখনো তৈরি হয়নি। আগে অ্যাপ থেকে একবার দেখুন বা লাইক দিন।");
+          const want=!likedSet.has(st.id);
+          await setLike("short",st,want);
+          want?likedSet.add(st.id):likedSet.delete(st.id);
+          st.likes=Math.max(0,(Number(st.likes)||0)+(want?1:-1));
+          if(want)ls.set("sdis:"+id,"");
         }
       }catch(err){alert("সেভ হয়নি: "+(err.code||err.message))}
       paint(slide);
     }
     if(a==="comment")openSheet(id);
-    if(a==="share"){const url=new URL("shorts.html?id="+id,location.href).href;
+    if(a==="share"){let url=new URL("shorts.html?id="+id,location.href).href;try{url=await shareUrl("short",v)}catch(_){}
       if(navigator.share)navigator.share({title:titleOf(v),url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{b.querySelector("span").textContent="Copied"})}
     return;
   }
