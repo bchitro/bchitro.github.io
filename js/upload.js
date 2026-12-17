@@ -86,9 +86,11 @@ el("publish").onclick=async()=>{
     else thumbnailUrl=videoUrl.replace("/upload/",`/upload/so_${durationMs>2000?1:0},w_720,c_limit/`).replace(/\.\w+$/,".jpg");
     el("pTxt").textContent="সেভ হচ্ছে...";
     const d=await addDoc(collection(db,kind),{
-      title,description:el("desc").value.trim(),category:el("cat").value,visibility:el("vis").value,
-      videoUrl,thumbnailUrl,durationMs,ownerUid:u.uid,uid:u.uid,channelName:u.displayName||"BChitro",channelPhoto:u.photoURL||"",
-      publicId:r.public_id||"",createdAt:serverTimestamp()
+      title,description:el("desc").value.trim(),category:el("cat").value||"General",visibility:el("vis").value,
+      videoUrl,thumbnailUrl,durationMs,ownerUid:u.uid,channelName:u.displayName||"BChitro",channelPhoto:u.photoURL||"",
+      location:"",madeForKids:false,
+      uploadTime:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
+      views:"0 views",publicId:r.public_id||"",createdAt:serverTimestamp()
     });
     el("viewBtn").href=(kind==="shorts"?"shorts.html":"watch.html")+"?id="+d.id;
     show("stDone");
