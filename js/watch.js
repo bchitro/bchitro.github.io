@@ -1,6 +1,7 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
 import {doc,getDoc,collection,query,where,limit,onSnapshot,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getStats,likeState,setLike,setDislike,recordView,isSubbed,setSub,fmtN,fmtViews} from "./engage.js";
+import {shareUrl} from "./share.js";
+import {findStat,findChannelStat,loadStatsMap,likeState,setLike,setDislike,recordView,isSubbed,setSub,fmtN,fmtViews} from "./engage.js";
 const el=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("id");
 if(!id)location.replace("index.html");
@@ -34,8 +35,7 @@ el("micBtn").addEventListener("click",()=>{
 });
 
 /* ---------- VIDEO ---------- */
-let v=null,counted=false,E={stats:null,subs:null,liked:false,disliked:false,subbed:false};
-const chId=()=>v.ownerUid||v.channelName||"BChitro";
+let v=null,counted=false,E={stat:null,chan:null,subs:null,liked:false,disliked:false,subbed:false};
 (async()=>{
   try{
     const s=await getDoc(doc(db,"videos",id));
@@ -48,22 +48,24 @@ const chId=()=>v.ownerUid||v.channelName||"BChitro";
 })();
 
 async function refreshEngage(){
-  const cid=chId();
-  const [st,cs]=await Promise.all([getStats("videoStats",[id]),getStats("channelStats",[cid])]);
-  E.stats=st[id]||null;E.subs=cs[cid]?.subscribers??null;
-  if(auth.currentUser){[E.liked,E.disliked]=await likeState("video",id);E.subbed=await isSubbed(cid)}
-  else{E.liked=E.disliked=E.subbed=false}
+  const [st,ch]=await Promise.all([findStat("video",v),findChannelStat(v.channelName||"")]);
+  E.stat=st;E.chan=ch;E.subs=ch?(Number(ch.subscribers)||0):null;
+  E.liked=E.disliked=E.subbed=false;
+  if(auth.currentUser){
+    if(st)[E.liked,E.disliked]=await likeState("video",st.id);
+    if(ch)E.subbed=await isSubbed(ch.id);
+  }
 }
 async function countView(){
   if(counted||!auth.currentUser||!v)return;counted=true;
-  if(await recordView("video",v)){await refreshEngage();renderInfo()}
+  if(E.stat&&await recordView("video",E.stat)){await refreshEngage();renderInfo()}
 }
 const need=async()=>{if(!auth.currentUser)await switchAccount();return !!auth.currentUser};
 
 function renderInfo(){
-  const ch=v.channelName||"BChitro",cid=chId();
-  const views=E.stats?fmtViews(E.stats.views):(v.views||"0 views");
-  const likes=E.stats?(Number(E.stats.likes)||0):(Number(v.likes)||0);
+  const ch=v.channelName||"BChitro";
+  const views=E.stat?fmtViews(E.stat.views):(v.views||"0 views");
+  const likes=E.stat?(Number(E.stat.likes)||0):(Number(v.likes)||0);
   el("info").innerHTML=`
 <h1 class="w-title">${safe(titleOf(v))}</h1>
 <div class="w-row">
@@ -79,10 +81,11 @@ function renderInfo(){
 <div class="desc" id="desc"><b>${safe(views)} • ${safe(timeAgo(v))}${v.category?" • "+safe(v.category):""}</b>
 <div class="txt">${safe(v.description||"")}</div><div class="more">...more</div></div>`;
   const run=async f=>{if(!await need())return;try{await refreshEngage();await f();await refreshEngage();renderInfo()}catch(e){alert("সেভ হয়নি: "+(e.code||e.message))}};
-  el("subBtn").onclick=()=>run(()=>setSub(cid,ch,!E.subbed));
-  el("likeBtn").onclick=()=>run(async()=>{if(!E.liked&&E.disliked)await setDislike(v,false,false);await setLike("video",v,!E.liked)});
-  el("dislikeBtn").onclick=()=>run(()=>setDislike(v,!E.disliked,E.liked));
-  el("shareBtn").onclick=async()=>{const url=location.href;if(navigator.share){try{await navigator.share({title:titleOf(v),url})}catch(_){}}else{try{await navigator.clipboard.writeText(url);el("shareBtn").textContent="✓ Copied"}catch(_){}}};
+  const noStat="এই ভিডিওর পরিসংখ্যান এখনো তৈরি হয়নি। আগে অ্যাপ থেকে একবার ভিডিওটা দেখুন বা লাইক দিন।";
+  el("subBtn").onclick=()=>run(async()=>{if(!E.chan)throw new Error("এই চ্যানেলের সাবস্ক্রাইব তথ্য এখনো অ্যাপে তৈরি হয়নি");await setSub(E.chan.id,ch,!E.subbed)});
+  el("likeBtn").onclick=()=>run(async()=>{if(!E.stat)throw new Error(noStat);if(!E.liked&&E.disliked)await setDislike(E.stat,false,false);await setLike("video",E.stat,!E.liked)});
+  el("dislikeBtn").onclick=()=>run(async()=>{if(!E.stat)throw new Error(noStat);await setDislike(E.stat,!E.disliked,E.liked)});
+  el("shareBtn").onclick=async()=>{let url=location.href;try{url=await shareUrl("video",v)}catch(_){}if(navigator.share){try{await navigator.share({title:titleOf(v),url})}catch(_){}}else{try{await navigator.clipboard.writeText(url);el("shareBtn").textContent="✓ Copied"}catch(_){}}};
   el("desc").onclick=e=>{e.currentTarget.classList.toggle("open");e.currentTarget.querySelector(".more").textContent=e.currentTarget.classList.contains("open")?"Show less":"...more"};
 }
 
@@ -113,7 +116,7 @@ function loadComments(){
 /* ---------- RELATED ---------- */
 onSnapshot(query(collection(db,"videos"),where("visibility","==","public"),limit(30)),async s=>{
   const list=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.id!==id&&x.visibility==="public"&&typeof x.videoUrl==="string");
-  const st=await getStats("videoStats",list.map(x=>x.id));
+  const find=await loadStatsMap("video");
   el("related").innerHTML=list.map(x=>`<div class="rel"><a class="thumb" href="watch.html?id=${safe(x.id)}">${x.thumbnailUrl?`<img src="${safe(x.thumbnailUrl)}" loading="lazy" alt="">`:`<div class="noimg">▶</div>`}${x.durationMs?`<span class="duration">${safe(duration(x.durationMs))}</span>`:""}</a>
-<div class="v-text"><a class="v-title" href="watch.html?id=${safe(x.id)}">${safe(titleOf(x))}</a><div class="v-meta">${safe(x.channelName||"BChitro")}<br>${safe(st[x.id]?fmtViews(st[x.id].views):(x.views||"0 views"))} • ${safe(timeAgo(x))}</div></div></div>`).join("");
+<div class="v-text"><a class="v-title" href="watch.html?id=${safe(x.id)}">${safe(titleOf(x))}</a><div class="v-meta">${safe(x.channelName||"BChitro")}<br>${safe(find(x)?fmtViews(find(x).views):(x.views||"0 views"))} • ${safe(timeAgo(x))}</div></div></div>`).join("");
 });
