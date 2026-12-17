@@ -1,8 +1,8 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
+import {getStats,fmtViews} from "./engage.js";
 import {collection,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
-let videos=[],shorts=[],activeCat="সব",loaded=false;
-const qs=new URLSearchParams(location.search).get("q");if(qs){el("searchPc").value=qs;el("searchMobile").value=qs}
+let videos=[],shorts=[],activeCat="সব",loaded=false,statsMap={};
 
 /* ---------- ACCOUNT ---------- */
 el("userAvatar").src=NOAV;el("menuAvatar").src=NOAV;
@@ -11,6 +11,7 @@ onAuthStateChanged(auth,user=>{
   el("menuAvatar").src=user?.photoURL||NOAV;
   el("menuName").textContent=user?.displayName||(user?"User":"Guest");
   el("menuEmail").textContent=user?.email||"Not signed in";
+  if(loaded)loadStats();
 });
 window.toggleAccountMenu=()=>{
   const m=el("accountMenu");
@@ -61,7 +62,7 @@ const skeleton=n=>Array(n).fill(`<div class="video-card sk"><div class="thumb"><
 el("videos").innerHTML=skeleton(8);
 onSnapshot(query(collection(db,"videos"),where("visibility","==","public"),limit(30)),s=>{
   videos=s.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.visibility==="public"&&typeof v.videoUrl==="string");
-  loaded=true;renderVideos();
+  loaded=true;renderVideos();loadStats();
 });
 onSnapshot(query(collection(db,"shorts"),where("visibility","==","public"),limit(20)),s=>{
   shorts=s.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.visibility==="public"&&typeof v.videoUrl==="string");
@@ -69,6 +70,8 @@ onSnapshot(query(collection(db,"shorts"),where("visibility","==","public"),limit
 });
 
 /* ---------- RENDER ---------- */
+const viewsOf=v=>safe(statsMap[v.id]?fmtViews(statsMap[v.id].views):(v.views||"0 views"));
+async function loadStats(){statsMap=await getStats("videoStats",videos.map(v=>v.id));renderVideos()}
 function renderVideos(){
   if(!loaded)return;
   const q=getSearch();
@@ -84,7 +87,7 @@ function renderVideos(){
 <div class="v-info">
 <a class="avatar" href="channel.html?name=${encodeURIComponent(v.channelName||"")}">${v.channelPhoto?`<img src="${safe(v.channelPhoto)}" alt="">`:ch[0]}</a>
 <div class="v-text"><a class="v-title" href="watch.html?id=${id}">${safe(titleOf(v))}</a>
-<div class="v-meta"><a href="channel.html?name=${encodeURIComponent(v.channelName||"")}">${ch}</a><br>${safe(v.views||"0 views")} • ${safe(timeAgo(v))}</div></div>
+<div class="v-meta"><a href="channel.html?name=${encodeURIComponent(v.channelName||"")}">${ch}</a><br>${viewsOf(v)} • ${safe(timeAgo(v))}</div></div>
 <button class="dots" data-menu="${id}" aria-label="More">⋮</button>
 </div></div>`}).join("");
 }
@@ -112,4 +115,3 @@ document.addEventListener("click",async e=>{
   else{try{await navigator.clipboard.writeText(url)}catch(_){}}
   closePop();
 });
-                          
