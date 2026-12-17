@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content - Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <h2>Edit</h2>
+    <label class="lb" for="eT">Title</label><input id="eT" maxlength="100">
+    <label class="lb" for="eD">Description</label><textarea id="eD" rows="4" maxlength="5000"></textarea>
+    <label class="lb" for="eC">Category</label>
+    <select id="eC"><option value="">—</option><option value="Music">Music</option><option value="ইসলামিক">Islamic</option><option value="নাটক">Drama</option><option value="ফানি">Funny</option><option value="Baul">Baul</option><option value="News">News</option><option value="Live">Live</option></select>
+    <label class="lb" for="eV">Visibility</label>
+    <select id="eV"><option value="public">Public</option><option value="private">Private</option></select>
+    <p class="err" id="eErr"></p>
+    <div class="act"><button class="btn ghost" id="eCancel">Cancel</button><button class="btn" id="eSave">Save</button></div>
+  </div>
+</div>
+<script type="module">
+import {start,safe} from "./shell.js";
+import {db,titleOf,timeAgo,duration} from "../js/firebase.js";
+import {collection,query,where,getDocs,updateDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const u=await start("content"),main=document.getElementById("main"),el=id=>document.getElementById(id);
+let data={videos:[],shorts:[]},tab="videos",editing=null;
+main.innerHTML='<div class="msg">Loading...</div>';
+async function load(){
+  try{
+    for(const k of ["videos","shorts"]){
+      const s=await getDocs(query(collection(db,k),where("ownerUid","==",u.uid)));
+      data[k]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+    }
+    render();
+  }catch(e){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>'}
+}
+function render(){
+  const l=data[tab];
+  main.innerHTML=`<h1>Channel content</h1>
+<div class="tabs"><button data-t="videos" class="${tab==="videos"?"on":""}">Videos (${data.videos.length})</button><button data-t="shorts" class="${tab==="shorts"?"on":""}">Shorts (${data.shorts.length})</button></div>
+${l.length?l.map(v=>`<div class="row ${tab==="shorts"?"sh":""}" data-id="${safe(v.id)}">
+<a class="th" href="../${tab==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" alt="">`:"▶"}</a>
+<div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>${safe(v.category||"")} ${v.durationMs?"• "+safe(duration(v.durationMs)):""} • ${safe(v.views||"0 views")} • ${safe(timeAgo(v))}</div></div>
+<div class="acts"><button data-a="edit">✏️ Edit</button><button class="del" data-a="del">🗑 Delete</button></div></div>`).join(""):`<div class="msg">কোনো ${tab==="shorts"?"Short":"ভিডিও"} নেই</div>`}`;
+}
+main.addEventListener("click",e=>{
+  const t=e.target.closest(".tabs button");if(t){tab=t.dataset.t;render();return}
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const id=b.closest(".row").dataset.id,v=data[tab].find(x=>x.id===id);
+  if(b.dataset.a==="edit"){
+    editing={k:tab,id};el("eT").value=titleOf(v);el("eD").value=v.description||"";el("eC").value=v.category||"";el("eV").value=v.visibility==="public"?"public":"private";el("eErr").textContent="";el("modal").hidden=false;
+  }else if(confirm("\""+titleOf(v)+"\" মুছে ফেলবেন? এটা আর ফেরত আনা যাবে না।")){
+    deleteDoc(doc(db,tab,id)).then(()=>{data[tab]=data[tab].filter(x=>x.id!==id);render()}).catch(err=>alert("মোছা যায়নি: "+(err.code||err.message)));
+  }
+});
+el("eCancel").onclick=()=>el("modal").hidden=true;
+el("eSave").onclick=async()=>{
+  const title=el("eT").value.trim();if(!title){el("eErr").textContent="টাইটেল লিখুন";return}
+  const f={title,customTitle:title,description:el("eD").value.trim(),category:el("eC").value,visibility:el("eV").value};
+  try{
+    await updateDoc(doc(db,editing.k,editing.id),f);
+    Object.assign(data[editing.k].find(x=>x.id===editing.id),f);
+    el("modal").hidden=true;render();
+  }catch(e){el("eErr").textContent="সেভ হয়নি: "+(e.code||e.message)}
+};
+load();
+</script>
+</body>
+</html>
