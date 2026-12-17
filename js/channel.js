@@ -1,4 +1,5 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
+import {isSubbed,setSub} from "./engage.js";
 import {collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
 const name=new URLSearchParams(location.search).get("name");
@@ -32,10 +33,16 @@ el("micBtn").addEventListener("click",()=>{
 });
 
 /* ---------- SUBSCRIBE ---------- */
-const subKey="sub:"+name;
-const paintSub=()=>{const on=!!ls.get(subKey);el("subBtn").classList.toggle("on",on);el("subBtn").textContent=on?"Subscribed":"Subscribe"};
-el("subBtn").onclick=()=>{ls.set(subKey,ls.get(subKey)?"":"1");paintSub()};
+let chId=name,subOn=false;
+const paintSub=()=>{el("subBtn").classList.toggle("on",subOn);el("subBtn").textContent=subOn?"Subscribed":"Subscribe"};
+const refreshSub=async()=>{subOn=await isSubbed(chId);paintSub()};
+el("subBtn").onclick=async()=>{
+  if(!auth.currentUser)await switchAccount();
+  if(!auth.currentUser)return;
+  try{await refreshSub();await setSub(chId,name,!subOn);subOn=!subOn;paintSub()}catch(e){alert("সেভ হয়নি: "+(e.code||e.message))}
+};
 paintSub();
+onAuthStateChanged(auth,()=>refreshSub());
 el("chName").textContent=name;document.title=name+" - BChitro";
 
 /* ---------- DATA ---------- */
@@ -50,6 +57,7 @@ async function load(col){
   try{[videos,shorts]=await Promise.all([load("videos"),load("shorts")])}
   catch(e){el("tabBody").innerHTML='<div class="msg">লোড করা যায়নি</div>';return}
   const photo=[...videos,...shorts].find(v=>v.channelPhoto)?.channelPhoto;
+  chId=[...videos,...shorts].find(v=>v.ownerUid)?.ownerUid||name;refreshSub();
   el("chAv").innerHTML=photo?`<img src="${safe(photo)}" alt="">`:safe(name[0]);
   el("chStat").textContent=videos.length+" videos • "+shorts.length+" shorts";
   render();
@@ -75,4 +83,4 @@ function render(){
     const desc=[...videos,...shorts].find(v=>v.channelDescription)?.channelDescription;
     body.innerHTML=`<div class="about"><h3>About</h3>${desc?`<p>${safe(desc)}</p>`:""}<div class="row">📺 ${videos.length} videos • ▶️ ${shorts.length} shorts</div>${first?`<div class="row">📅 প্রথম আপলোড: ${first.createdAt.toDate().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</div>`:""}</div>`;
   }
-    }
+}
