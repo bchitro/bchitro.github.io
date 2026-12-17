@@ -33,6 +33,7 @@
   <h1><span class="g">B</span><span class="r">Chitro</span></h1>
   <p id="msg">ভিডিও ও শর্টসের প্ল্যাটফর্ম</p>
   <a id="open" class="btn" href="#">BChitro অ্যাপে খুলুন</a>
+  <button id="web" class="btn ghost" type="button" style="display:none">ওয়েবসাইটে দেখুন</button>
   <button id="copy" class="btn ghost" type="button">লিংক কপি করুন</button>
   <p class="hint">অ্যাপে সরাসরি না খুললে লিংকটি কপি করে BChitro অ্যাপের সার্চ বক্সে পেস্ট করুন।<br>অ্যাপ ইনস্টল না থাকলে শীঘ্রই Google Play তে পাবেন।</p>
 </main>
@@ -63,6 +64,35 @@
     }
   });
 })();
+</script>
+<!-- ওয়েবসাইটে দেখুন: শেয়ার কোড থেকে ভিডিও খুঁজে watch.html / shorts.html এ নিয়ে যায় -->
+<script type="module">
+import {db} from "/js/firebase.js";
+import {collection,query,where,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {shareCode} from "/js/share.js";
+var m = location.pathname.match(/^\/(watch|shorts)\/([^\/]+)\/?$/);
+if (m) {
+  var web = document.getElementById("web");
+  web.style.display = "block";
+  var isW = m[1] === "watch", kind = isW ? "video" : "short", code = m[2].toLowerCase();
+  async function go() {
+    web.textContent = "খুঁজছি...";
+    try {
+      var s = await getDocs(query(collection(db, isW ? "videos" : "shorts"), where("visibility", "==", "public"), limit(500)));
+      for (var d of s.docs) {
+        if ((await shareCode(kind, d.data())).toLowerCase() === code) {
+          location.replace("/" + (isW ? "watch" : "shorts") + ".html?id=" + d.id);
+          return;
+        }
+      }
+      web.textContent = "ওয়েবসাইটে পাওয়া যায়নি";
+    } catch (e) {
+      web.textContent = "ওয়েবসাইটে দেখুন (আবার চেষ্টা করুন)";
+    }
+  }
+  web.addEventListener("click", go);
+  if (!/Android/i.test(navigator.userAgent)) go();
+}
 </script>
 </body>
 </html>
