@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio - BChitro</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<script type="module">
+import {start,safe} from "./shell.js";
+import {db,auth,NOAV,titleOf,timeAgo} from "../js/firebase.js";
+import {collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const u=await start("home"),main=document.getElementById("main");
+const get=async(c,f,v)=>{try{return (await getDocs(query(collection(db,c),where(f,"==",v)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return null}};
+main.innerHTML='<div class="msg">Loading...</div>';
+const [vids,shs,cms]=await Promise.all([get("videos","ownerUid",u.uid),get("shorts","ownerUid",u.uid),get("comments","videoOwnerUid",u.uid)]);
+if(!vids||!shs){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';}
+else{
+  const all=[...vids.map(v=>({...v,k:"videos"})),...shs.map(v=>({...v,k:"shorts"}))];
+  const ms=v=>v.createdAt?.toMillis?.()||0;
+  const pub=all.filter(v=>v.visibility==="public").length;
+  const recent=all.sort((a,b)=>ms(b)-ms(a)).slice(0,5);
+  main.innerHTML=`
+<div class="chead"><img src="${safe(u.photoURL||NOAV)}" alt=""><div><b>${safe(u.displayName||"Channel")}</b><small>${safe(u.email||"")}</small></div></div>
+<h1>Channel dashboard</h1>
+<div class="cards">
+<div class="cd"><b>${vids.length}</b><span>Videos</span></div>
+<div class="cd"><b>${shs.length}</b><span>Shorts</span></div>
+<div class="cd"><b>${pub}</b><span>Public</span></div>
+<div class="cd"><b>${all.length-pub}</b><span>Private</span></div>
+<div class="cd"><b>${cms?cms.length:"–"}</b><span>Comments</span></div>
+</div>
+<div class="sec">সাম্প্রতিক আপলোড</div>
+${recent.length?recent.map(v=>`<div class="row ${v.k==="shorts"?"sh":""}"><a class="th" href="../${v.k==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" alt="">`:"▶"}</a><div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>${safe(v.views||"0 views")} • ${safe(timeAgo(v))}</div></div></div>`).join(""):'<div class="msg">এখনো কিছু আপলোড করেননি</div>'}
+<p style="margin-top:16px"><a class="btn ghost" href="content.html">সব কনটেন্ট দেখুন</a></p>`;
+}
+</script>
+</body>
+</html>
