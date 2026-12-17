@@ -1,10 +1,15 @@
-import {db,auth,provider,signInWithPopup,safe,titleOf,timeAgo} from "./firebase.js";
-import {collection,query,where,limit,orderBy,getDocs,doc,getDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {db,auth,provider,signInWithPopup,onAuthStateChanged,safe,titleOf,timeAgo} from "./firebase.js";
+import {collection,query,where,limit,getDocs,doc,getDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStats,setLike,recordView,myLikedShorts,fmtN} from "./engage.js";
 const el=id=>document.getElementById(id);
 const startId=new URLSearchParams(location.search).get("id");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
-let list=[],muted=true,cur=null,unsub=null;
+let list=[],muted=true,cur=null,unsub=null,stats={},likedSet=new Set(),seen=new Set();
 
+async function refreshS(){
+  stats=await getStats("shortStats",list.map(x=>x.id));
+  likedSet=await myLikedShorts();
+}
 (async()=>{
   try{
     const s=await getDocs(query(collection(db,"shorts"),where("visibility","==","public"),limit(30)));
@@ -16,38 +21,70 @@ let list=[],muted=true,cur=null,unsub=null;
     }
   }catch(e){el("feed").innerHTML='<div class="msg">Shorts লোড করা যায়নি</div>';return}
   if(!list.length){el("feed").innerHTML='<div class="msg">কোনো Shorts নেই</div>';return}
-  render();
+  await refreshS();render();
 })();
+onAuthStateChanged(auth,async()=>{
+  if(!list.length)return;
+  await refreshS();
+  document.querySelectorAll(".slide").forEach(paint);
+  if(cur)view(cur);
+});
 
 function btn(a,icon,label,on){return `<button data-a="${a}" class="${on?"on":""}"><i>${icon}</i><span>${label}</span></button>`}
+function acts(v){
+  const id=v.id,likes=Number(stats[id]?.likes??v.likes)||0;
+  return btn("like","👍",likes?fmtN(likes):"Like",likedSet.has(id))+btn("dislike","👎","Dislike",ls.get("sdis:"+id)==="1")+btn("comment","💬","Comments")+btn("share","↗","Share");
+}
+function paint(slide){const v=list.find(x=>x.id===slide.dataset.id);if(v)slide.querySelector(".s-act").innerHTML=acts(v)}
+function view(id){
+  if(seen.has(id)||!auth.currentUser)return;seen.add(id);
+  const v=list.find(x=>x.id===id);
+  if(v)recordView("short",v).then(ok=>{if(ok)stats[id]={...(stats[id]||{}),views:(Number(stats[id]?.views)||0)+1}});
+}
 function render(){
   el("feed").innerHTML=list.map(v=>{
-    const st=ls.get("slike:"+v.id),likes=(Number(v.likes)||0)+(st==="like"?1:0),ch=v.channelName||"BChitro";
+    const ch=v.channelName||"BChitro";
     return `<section class="slide" data-id="${safe(v.id)}"><div class="vwrap">
 <video src="${safe(v.videoUrl)}" ${v.thumbnailUrl?`poster="${safe(v.thumbnailUrl)}"`:""} loop playsinline muted preload="metadata"></video>
 <div class="pp">▶</div>
 <div class="s-info"><a href="channel.html?name=${encodeURIComponent(ch)}">@${safe(ch)}</a><div class="s-title">${safe(titleOf(v))}</div></div>
-<div class="s-act">${btn("like","👍",likes||"Like",st==="like")}${btn("dislike","👎","Dislike",st==="dislike")}${btn("comment","💬","Comments")}${btn("share","↗","Share")}</div>
+<div class="s-act">${acts(v)}</div>
 </div></section>`}).join("");
   const io=new IntersectionObserver(es=>es.forEach(e=>{
     const w=e.target.querySelector(".vwrap"),vi=e.target.querySelector("video");
     if(e.isIntersecting){
       cur=e.target.dataset.id;vi.muted=muted;vi.preload="auto";
       vi.play().then(()=>w.classList.remove("paused")).catch(()=>w.classList.add("paused"));
-      history.replaceState(null,"","shorts.html?id="+cur);
+      history.replaceState(null,"","shorts.html?id="+cur);view(cur);
     }else{vi.pause();vi.currentTime=0;w.classList.remove("paused")}
   }),{root:el("feed"),threshold:.7});
   document.querySelectorAll(".slide").forEach(s=>io.observe(s));
 }
 
 /* tap = pause/play, বাটন */
-el("feed").addEventListener("click",e=>{
+el("feed").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-a]");
   const slide=e.target.closest(".slide");if(!slide)return;
   const id=slide.dataset.id,v=list.find(x=>x.id===id);
   if(b){
     const a=b.dataset.a;
-    if(a==="like"||a==="dislike"){ls.set("slike:"+id,ls.get("slike:"+id)===a?"":a);const keep=el("feed").scrollTop;render();el("feed").scrollTop=keep}
+    if(a==="like"||a==="dislike"){
+      if(!auth.currentUser){provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider)}catch(_){return}await refreshS()}
+      try{
+        if(a==="like"){
+          const want=!likedSet.has(id);
+          await setLike("short",v,want);
+          want?likedSet.add(id):likedSet.delete(id);
+          stats[id]={...(stats[id]||{}),likes:Math.max(0,(Number(stats[id]?.likes)||0)+(want?1:-1))};
+          if(want)ls.set("sdis:"+id,"");
+        }else{
+          const want=ls.get("sdis:"+id)!=="1";
+          ls.set("sdis:"+id,want?"1":"");
+          if(want&&likedSet.has(id)){await setLike("short",v,false);likedSet.delete(id);stats[id]={...(stats[id]||{}),likes:Math.max(0,(Number(stats[id]?.likes)||0)-1)}}
+        }
+      }catch(err){alert("সেভ হয়নি: "+(err.code||err.message))}
+      paint(slide);
+    }
     if(a==="comment")openSheet(id);
     if(a==="share"){const url=new URL("shorts.html?id="+id,location.href).href;
       if(navigator.share)navigator.share({title:titleOf(v),url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{b.querySelector("span").textContent="Copied"})}
