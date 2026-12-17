@@ -1,9 +1,9 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
-import {doc,getDoc,collection,query,where,limit,orderBy,onSnapshot,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,getDoc,collection,query,where,limit,onSnapshot,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStats,likeState,setLike,setDislike,recordView,isSubbed,setSub,fmtN,fmtViews} from "./engage.js";
 const el=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("id");
 if(!id)location.replace("index.html");
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
 
 /* ---------- ACCOUNT / MENU / SEARCH ---------- */
 el("userAvatar").src=NOAV;el("menuAvatar").src=NOAV;
@@ -12,7 +12,7 @@ onAuthStateChanged(auth,u=>{
   el("menuName").textContent=u?.displayName||(u?"User":"Guest");
   el("menuEmail").textContent=u?.email||"Not signed in";
   el("cmMe").innerHTML=u?.photoURL?`<img src="${safe(u.photoURL)}" alt="">`:"B";
-  if(v)loadComments();
+  if(v){refreshEngage().then(()=>{renderInfo();countView()});loadComments()}
 });
 window.toggleAccountMenu=()=>{const m=el("accountMenu");if(m.classList.contains("show")){m.classList.remove("show");return}if(!auth.currentUser){switchAccount();return}m.classList.add("show")};
 window.switchAccount=async()=>{provider.setCustomParameters({prompt:"select_account"});try{await signInWithPopup(auth,provider);el("accountMenu").classList.remove("show")}catch(e){}};
@@ -34,7 +34,8 @@ el("micBtn").addEventListener("click",()=>{
 });
 
 /* ---------- VIDEO ---------- */
-let v=null;
+let v=null,counted=false,E={stats:null,subs:null,liked:false,disliked:false,subbed:false};
+const chId=()=>v.ownerUid||v.channelName||"BChitro";
 (async()=>{
   try{
     const s=await getDoc(doc(db,"videos",id));
@@ -43,29 +44,44 @@ let v=null;
   }catch(e){el("info").innerHTML='<div class="msg">ভিডিও লোড করা যায়নি</div>';return}
   const p=el("player");p.src=v.videoUrl;if(v.thumbnailUrl)p.poster=v.thumbnailUrl;p.play().catch(()=>{});
   document.title=titleOf(v)+" - BChitro";
-  renderInfo();loadComments();
+  await refreshEngage();renderInfo();loadComments();countView();
 })();
 
+async function refreshEngage(){
+  const cid=chId();
+  const [st,cs]=await Promise.all([getStats("videoStats",[id]),getStats("channelStats",[cid])]);
+  E.stats=st[id]||null;E.subs=cs[cid]?.subscribers??null;
+  if(auth.currentUser){[E.liked,E.disliked]=await likeState("video",id);E.subbed=await isSubbed(cid)}
+  else{E.liked=E.disliked=E.subbed=false}
+}
+async function countView(){
+  if(counted||!auth.currentUser||!v)return;counted=true;
+  if(await recordView("video",v)){await refreshEngage();renderInfo()}
+}
+const need=async()=>{if(!auth.currentUser)await switchAccount();return !!auth.currentUser};
+
 function renderInfo(){
-  const ch=v.channelName||"BChitro",subKey="sub:"+ch,likeKey="like:"+id;
-  const st=ls.get(likeKey),likes=(Number(v.likes)||0)+(st==="like"?1:0);
+  const ch=v.channelName||"BChitro",cid=chId();
+  const views=E.stats?fmtViews(E.stats.views):(v.views||"0 views");
+  const likes=E.stats?(Number(E.stats.likes)||0):(Number(v.likes)||0);
   el("info").innerHTML=`
 <h1 class="w-title">${safe(titleOf(v))}</h1>
 <div class="w-row">
   <div class="ch"><a class="avatar" href="channel.html?name=${encodeURIComponent(ch)}">${v.channelPhoto?`<img src="${safe(v.channelPhoto)}" alt="">`:safe(ch[0])}</a>
-  <div><a href="channel.html?name=${encodeURIComponent(ch)}"><b>${safe(ch)}</b></a><small>${safe(v.subscribers||"")}</small></div></div>
-  <button class="sub-btn ${ls.get(subKey)?"on":""}" id="subBtn">${ls.get(subKey)?"Subscribed":"Subscribe"}</button>
+  <div><a href="channel.html?name=${encodeURIComponent(ch)}"><b>${safe(ch)}</b></a><small>${E.subs!=null?fmtN(E.subs)+" subscribers":""}</small></div></div>
+  <button class="sub-btn ${E.subbed?"on":""}" id="subBtn">${E.subbed?"Subscribed":"Subscribe"}</button>
   <div class="actions">
-    <div class="pill"><button id="likeBtn" class="${st==="like"?"on":""}">👍 <span>${likes||"Like"}</span></button><span class="sep"></span><button id="dislikeBtn" class="${st==="dislike"?"on":""}">👎</button></div>
+    <div class="pill"><button id="likeBtn" class="${E.liked?"on":""}">👍 <span>${likes?fmtN(likes):"Like"}</span></button><span class="sep"></span><button id="dislikeBtn" class="${E.disliked?"on":""}">👎</button></div>
     <div class="pill single"><button id="shareBtn">↗ Share</button></div>
     <div class="pill single"><a href="${safe(v.videoUrl)}" download target="_blank" rel="noopener"><button>⬇ Download</button></a></div>
   </div>
 </div>
-<div class="desc" id="desc"><b>${safe(v.views||"0 views")} • ${safe(timeAgo(v))}${v.category?" • "+safe(v.category):""}</b>
+<div class="desc" id="desc"><b>${safe(views)} • ${safe(timeAgo(v))}${v.category?" • "+safe(v.category):""}</b>
 <div class="txt">${safe(v.description||"")}</div><div class="more">...more</div></div>`;
-  el("subBtn").onclick=e=>{const on=!ls.get(subKey);ls.set(subKey,on?"1":"");e.target.classList.toggle("on",on);e.target.textContent=on?"Subscribed":"Subscribe"};
-  const setLike=t=>{ls.set(likeKey,ls.get(likeKey)===t?"":t);renderInfo()};
-  el("likeBtn").onclick=()=>setLike("like");el("dislikeBtn").onclick=()=>setLike("dislike");
+  const run=async f=>{if(!await need())return;try{await refreshEngage();await f();await refreshEngage();renderInfo()}catch(e){alert("সেভ হয়নি: "+(e.code||e.message))}};
+  el("subBtn").onclick=()=>run(()=>setSub(cid,ch,!E.subbed));
+  el("likeBtn").onclick=()=>run(async()=>{if(!E.liked&&E.disliked)await setDislike(v,false,false);await setLike("video",v,!E.liked)});
+  el("dislikeBtn").onclick=()=>run(()=>setDislike(v,!E.disliked,E.liked));
   el("shareBtn").onclick=async()=>{const url=location.href;if(navigator.share){try{await navigator.share({title:titleOf(v),url})}catch(_){}}else{try{await navigator.clipboard.writeText(url);el("shareBtn").textContent="✓ Copied"}catch(_){}}};
   el("desc").onclick=e=>{e.currentTarget.classList.toggle("open");e.currentTarget.querySelector(".more").textContent=e.currentTarget.classList.contains("open")?"Show less":"...more"};
 }
@@ -76,7 +92,7 @@ input.addEventListener("focus",()=>el("cmBtns").classList.add("show"));
 el("cmCancel").onclick=()=>{input.value="";el("cmBtns").classList.remove("show")};
 el("cmGo").onclick=async()=>{
   const text=input.value.trim();if(!text||!v)return;
-  if(!auth.currentUser){await switchAccount();if(!auth.currentUser)return}
+  if(!await need())return;
   const u=auth.currentUser;
   try{
     await addDoc(collection(db,"comments"),{videoId:id,type:"video",ownerUid:u.uid,videoOwnerUid:v.ownerUid||"",text,likes:0,dislikes:0,parentId:null,name:u.displayName||"User",photo:u.photoURL||"",createdAt:serverTimestamp()});
@@ -95,8 +111,9 @@ function loadComments(){
 }
 
 /* ---------- RELATED ---------- */
-onSnapshot(query(collection(db,"videos"),where("visibility","==","public"),limit(30)),s=>{
+onSnapshot(query(collection(db,"videos"),where("visibility","==","public"),limit(30)),async s=>{
   const list=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.id!==id&&x.visibility==="public"&&typeof x.videoUrl==="string");
+  const st=await getStats("videoStats",list.map(x=>x.id));
   el("related").innerHTML=list.map(x=>`<div class="rel"><a class="thumb" href="watch.html?id=${safe(x.id)}">${x.thumbnailUrl?`<img src="${safe(x.thumbnailUrl)}" loading="lazy" alt="">`:`<div class="noimg">▶</div>`}${x.durationMs?`<span class="duration">${safe(duration(x.durationMs))}</span>`:""}</a>
-<div class="v-text"><a class="v-title" href="watch.html?id=${safe(x.id)}">${safe(titleOf(x))}</a><div class="v-meta">${safe(x.channelName||"BChitro")}<br>${safe(x.views||"0 views")} • ${safe(timeAgo(x))}</div></div></div>`).join("");
+<div class="v-text"><a class="v-title" href="watch.html?id=${safe(x.id)}">${safe(titleOf(x))}</a><div class="v-meta">${safe(x.channelName||"BChitro")}<br>${safe(st[x.id]?fmtViews(st[x.id].views):(x.views||"0 views"))} • ${safe(timeAgo(x))}</div></div></div>`).join("");
 });
