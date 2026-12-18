@@ -1,5 +1,5 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
-import {getStats,fmtViews} from "./engage.js";
+import {loadStatsMap,fmtViews} from "./engage.js";
 import {collection,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
 let videos=[],shorts=[],activeCat="সব",loaded=false,statsMap={};
@@ -70,8 +70,9 @@ onSnapshot(query(collection(db,"shorts"),where("visibility","==","public"),limit
 });
 
 /* ---------- RENDER ---------- */
-const viewsOf=v=>safe(statsMap[v.id]?fmtViews(statsMap[v.id].views):(v.views||"0 views"));
-async function loadStats(){statsMap=await getStats("videoStats",videos.map(v=>v.id));renderVideos()}
+let findV=()=>null;
+const viewsOf=v=>{const s=findV(v);return safe(s?fmtViews(s.views):(v.views||"0 views"))};
+async function loadStats(){findV=await loadStatsMap("video");renderVideos()}
 function renderVideos(){
   if(!loaded)return;
   const q=getSearch();
