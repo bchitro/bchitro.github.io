@@ -20,6 +20,11 @@
 </div>
 <div class="shade" id="shade"></div>
 <a class="apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download">Download Apk</a>
-<script type="module" src="js/shorts.js"></script>
+<script>
+function showErr(m){var t=document.getElementById("feed");if(t)t.innerHTML='<div class="msg" style="padding:24px;text-align:center;word-break:break-word">⚠️ '+m+'</div>'}
+addEventListener("error",function(e){showErr(e.message||"script error")});
+addEventListener("unhandledrejection",function(e){showErr((e.reason&&e.reason.message)||e.reason)});
+</script>
+<script type="module" src="js/shorts.js" onerror="showErr('js/shorts.js বা এর সাথের ফাইল (engage.js, share.js, firebase.js) পাওয়া যায়নি')"></script>
 </body>
 </html>
