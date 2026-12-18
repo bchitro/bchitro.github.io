@@ -81,6 +81,11 @@
   </div>
 </main>
  
-<script type="module" src="js/home.js"></script>
+<script>
+function showErr(m){var t=document.getElementById("videos");if(t)t.innerHTML='<div style="padding:24px;text-align:center;color:#aaa;word-break:break-word;grid-column:1/-1">⚠️ '+m+'</div>'}
+addEventListener("error",function(e){showErr(e.message||"script error")});
+addEventListener("unhandledrejection",function(e){showErr((e.reason&&e.reason.message)||e.reason)});
+</script>
+<script type="module" src="js/home.js" onerror="showErr('js/home.js বা engage.js পাওয়া যায়নি')"></script>
 </body>
 </html>
