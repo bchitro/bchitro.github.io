@@ -72,7 +72,11 @@
     <aside class="w-side" id="related"></aside>
   </div>
 </main>
-<script type="module" src="js/watch.js"></script>
+<script>
+function showErr(m){var t=document.getElementById("info");if(t)t.innerHTML='<div class="msg" style="padding:24px;text-align:center;word-break:break-word">⚠️ '+m+'</div>'}
+addEventListener("error",function(e){showErr(e.message||"script error")});
+addEventListener("unhandledrejection",function(e){showErr((e.reason&&e.reason.message)||e.reason)});
+</script>
+<script type="module" src="js/watch.js" onerror="showErr('js/watch.js বা এর সাথের ফাইল (engage.js, share.js, firebase.js) পাওয়া যায়নি')"></script>
 </body>
-          </html>
-          
+</html>
