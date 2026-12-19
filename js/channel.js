@@ -1,5 +1,5 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
-import {isSubbed,setSub} from "./engage.js";
+import {findChannelStat,isSubbed,setSub} from "./engage.js";
 import {collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
 const name=new URLSearchParams(location.search).get("name");
@@ -23,7 +23,7 @@ el("menuBtn").addEventListener("click",()=>{sb.classList.toggle("open");scrim.cl
 scrim.addEventListener("click",()=>{sb.classList.remove("open");scrim.classList.remove("show")});
 el("openSearch").addEventListener("click",()=>{el("mobileSearch").classList.add("show");el("searchMobile").focus()});
 el("closeSearch").addEventListener("click",()=>el("mobileSearch").classList.remove("show"));
-const go=q=>{q=q.trim();location.href="index.html"+(q?"?q="+encodeURIComponent(q):"")};
+const go=q=>{q=q.trim();location.href="search.html"+(q?"?q="+encodeURIComponent(q):"")};
 el("searchFormPc").addEventListener("submit",e=>{e.preventDefault();go(el("searchPc").value)});
 el("searchFormMobile").addEventListener("submit",e=>{e.preventDefault();go(el("searchMobile").value)});
 el("micBtn").addEventListener("click",()=>{
@@ -33,13 +33,13 @@ el("micBtn").addEventListener("click",()=>{
 });
 
 /* ---------- SUBSCRIBE ---------- */
-let chId=name,subOn=false;
+let chStat=null,subOn=false;
 const paintSub=()=>{el("subBtn").classList.toggle("on",subOn);el("subBtn").textContent=subOn?"Subscribed":"Subscribe"};
-const refreshSub=async()=>{subOn=await isSubbed(chId);paintSub()};
+const refreshSub=async()=>{chStat=await findChannelStat(name);subOn=chStat&&auth.currentUser?await isSubbed(chStat.id):false;paintSub()};
 el("subBtn").onclick=async()=>{
   if(!auth.currentUser)await switchAccount();
   if(!auth.currentUser)return;
-  try{await refreshSub();await setSub(chId,name,!subOn);subOn=!subOn;paintSub()}catch(e){alert("সেভ হয়নি: "+(e.code||e.message))}
+  try{await refreshSub();if(!chStat)throw new Error("এই চ্যানেলের সাবস্ক্রাইব তথ্য এখনো অ্যাপে তৈরি হয়নি");await setSub(chStat.id,name,!subOn);subOn=!subOn;paintSub()}catch(e){alert("সেভ হয়নি: "+(e.code||e.message))}
 };
 paintSub();
 onAuthStateChanged(auth,()=>refreshSub());
@@ -57,7 +57,7 @@ async function load(col){
   try{[videos,shorts]=await Promise.all([load("videos"),load("shorts")])}
   catch(e){el("tabBody").innerHTML='<div class="msg">লোড করা যায়নি</div>';return}
   const photo=[...videos,...shorts].find(v=>v.channelPhoto)?.channelPhoto;
-  chId=[...videos,...shorts].find(v=>v.ownerUid)?.ownerUid||name;refreshSub();
+  refreshSub();
   el("chAv").innerHTML=photo?`<img src="${safe(photo)}" alt="">`:safe(name[0]);
   el("chStat").textContent=videos.length+" videos • "+shorts.length+" shorts";
   render();
