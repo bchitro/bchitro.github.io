@@ -25,7 +25,7 @@ el("menuBtn").addEventListener("click",()=>{sb.classList.toggle("open");scrim.cl
 scrim.addEventListener("click",()=>{sb.classList.remove("open");scrim.classList.remove("show")});
 el("openSearch").addEventListener("click",()=>{el("mobileSearch").classList.add("show");el("searchMobile").focus()});
 el("closeSearch").addEventListener("click",()=>el("mobileSearch").classList.remove("show"));
-const go=q=>{q=q.trim();location.href="index.html"+(q?"?q="+encodeURIComponent(q):"")};
+const go=q=>{q=q.trim();location.href="search.html"+(q?"?q="+encodeURIComponent(q):"")};
 el("searchFormPc").addEventListener("submit",e=>{e.preventDefault();go(el("searchPc").value)});
 el("searchFormMobile").addEventListener("submit",e=>{e.preventDefault();go(el("searchMobile").value)});
 el("micBtn").addEventListener("click",()=>{
@@ -44,6 +44,7 @@ let v=null,counted=false,E={stat:null,chan:null,subs:null,liked:false,disliked:f
   }catch(e){el("info").innerHTML='<div class="msg">ভিডিও লোড করা যায়নি</div>';return}
   const p=el("player");p.src=v.videoUrl;if(v.thumbnailUrl)p.poster=v.thumbnailUrl;p.play().catch(()=>{});
   document.title=titleOf(v)+" - BChitro";
+  try{const h=JSON.parse(localStorage.getItem("bc_hist")||"[]").filter(x=>x.id!==id);h.unshift({id,t:Date.now()});localStorage.setItem("bc_hist",JSON.stringify(h.slice(0,100)))}catch(_){}
   await refreshEngage();renderInfo();loadComments();countView();
 })();
 
