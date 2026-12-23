@@ -57,6 +57,5 @@ h1{font-size:22px;margin-bottom:16px}
 .box .err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:10px}
 .box .act{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @media(max-width:699px){.row{flex-wrap:wrap}.acts{width:100%}}
-@media(min-width:700px){.cards{grid-template-columns:repeat(5,1fr)}.main{padding-left:24px;padding-right:24px}}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.main{padding-left:24px;padding-right:24px}}
 @media(min-width:900px){.side{transform:none}.main{margin-left:220px;max-width:none;padding-right:32px}#mb{display:none}#scrim{display:none!important}}
-         
