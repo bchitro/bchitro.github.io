@@ -23,16 +23,16 @@
 <script type="module">
 import {start,safe} from "./shell.js";
 import {db,titleOf,timeAgo,duration} from "../js/firebase.js";
+import {ownerData} from "./stats.js";
+import {fmtN} from "../js/engage.js";
 import {collection,query,where,getDocs,updateDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const u=await start("content"),main=document.getElementById("main"),el=id=>document.getElementById(id);
 let data={videos:[],shorts:[]},tab="videos",editing=null;
 main.innerHTML='<div class="msg">Loading...</div>';
 async function load(){
   try{
-    for(const k of ["videos","shorts"]){
-      const s=await getDocs(query(collection(db,k),where("ownerUid","==",u.uid)));
-      data[k]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-    }
+    const d=await ownerData(u);
+    for(const k of ["videos","shorts"])data[k]=d.items.filter(x=>x.k===k).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
     render();
   }catch(e){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>'}
 }
@@ -42,7 +42,7 @@ function render(){
 <div class="tabs"><button data-t="videos" class="${tab==="videos"?"on":""}">Videos (${data.videos.length})</button><button data-t="shorts" class="${tab==="shorts"?"on":""}">Shorts (${data.shorts.length})</button></div>
 ${l.length?l.map(v=>`<div class="row ${tab==="shorts"?"sh":""}" data-id="${safe(v.id)}">
 <a class="th" href="../${tab==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" alt="">`:"▶"}</a>
-<div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>${safe(v.category||"")} ${v.durationMs?"• "+safe(duration(v.durationMs)):""} • ${safe(v.views||"0 views")} • ${safe(timeAgo(v))}</div></div>
+<div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>${safe(v.category||"")} ${v.durationMs?"• "+safe(duration(v.durationMs)):""} • 👁 ${fmtN(v.sv)} • 👍 ${fmtN(v.sl)} • 💬 ${fmtN(v.sc)} • ${safe(timeAgo(v))}</div></div>
 <div class="acts"><button data-a="edit">✏️ Edit</button><button class="del" data-a="del">🗑 Delete</button></div></div>`).join(""):`<div class="msg">কোনো ${tab==="shorts"?"Short":"ভিডিও"} নেই</div>`}`;
 }
 main.addEventListener("click",e=>{
