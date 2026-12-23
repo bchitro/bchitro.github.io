@@ -9,32 +9,29 @@
 <body>
 <script type="module">
 import {start,safe} from "./shell.js";
-import {db,auth,NOAV,titleOf,timeAgo} from "../js/firebase.js";
-import {collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {NOAV,titleOf,timeAgo} from "../js/firebase.js";
+import {ownerData} from "./stats.js";
+import {fmtN} from "../js/engage.js";
 const u=await start("home"),main=document.getElementById("main");
-const get=async(c,f,v)=>{try{return (await getDocs(query(collection(db,c),where(f,"==",v)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return null}};
 main.innerHTML='<div class="msg">Loading...</div>';
-const [vids,shs,cms]=await Promise.all([get("videos","ownerUid",u.uid),get("shorts","ownerUid",u.uid),get("comments","videoOwnerUid",u.uid)]);
-if(!vids||!shs){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';}
-else{
-  const all=[...vids.map(v=>({...v,k:"videos"})),...shs.map(v=>({...v,k:"shorts"}))];
-  const ms=v=>v.createdAt?.toMillis?.()||0;
-  const pub=all.filter(v=>v.visibility==="public").length;
-  const recent=all.sort((a,b)=>ms(b)-ms(a)).slice(0,5);
-  main.innerHTML=`
-<div class="chead"><img src="${safe(u.photoURL||NOAV)}" alt=""><div><b>${safe(u.displayName||"Channel")}</b><small>${safe(u.email||"")}</small></div></div>
+let d;
+try{d=await ownerData(u)}catch(e){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';throw e}
+const all=d.items,vids=all.filter(v=>v.k==="videos"),shs=all.filter(v=>v.k==="shorts");
+const sum=f=>all.reduce((a,v)=>a+f(v),0);
+const pub=all.filter(v=>v.visibility==="public").length;
+const ms=v=>v.createdAt?.toMillis?.()||0;
+const recent=[...all].sort((a,b)=>ms(b)-ms(a)).slice(0,5);
+const card=(n,l)=>`<div class="cd"><b>${n}</b><span>${l}</span></div>`;
+main.innerHTML=`
+<div class="chead"><img src="${safe(u.photoURL||NOAV)}" alt=""><div><b>${safe(d.channelName||u.displayName||"Channel")}</b><small>${safe(u.email||"")}</small></div></div>
 <h1>Channel dashboard</h1>
 <div class="cards">
-<div class="cd"><b>${vids.length}</b><span>Videos</span></div>
-<div class="cd"><b>${shs.length}</b><span>Shorts</span></div>
-<div class="cd"><b>${pub}</b><span>Public</span></div>
-<div class="cd"><b>${all.length-pub}</b><span>Private</span></div>
-<div class="cd"><b>${cms?cms.length:"–"}</b><span>Comments</span></div>
+${card(fmtN(sum(v=>v.sv)),"👁 Views")}${card(fmtN(sum(v=>v.sl)),"👍 Likes")}${card(fmtN(sum(v=>v.sc)),"💬 Comments")}${card(d.subs==null?"–":fmtN(d.subs),"🔔 Subscribers")}
+${card(vids.length,"Videos")}${card(shs.length,"Shorts")}${card(pub,"Public")}${card(all.length-pub,"Private")}
 </div>
 <div class="sec">সাম্প্রতিক আপলোড</div>
-${recent.length?recent.map(v=>`<div class="row ${v.k==="shorts"?"sh":""}"><a class="th" href="../${v.k==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" alt="">`:"▶"}</a><div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>${safe(v.views||"0 views")} • ${safe(timeAgo(v))}</div></div></div>`).join(""):'<div class="msg">এখনো কিছু আপলোড করেননি</div>'}
+${recent.length?recent.map(v=>`<div class="row ${v.k==="shorts"?"sh":""}"><a class="th" href="../${v.k==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${v.thumbnailUrl?`<img src="${safe(v.thumbnailUrl)}" alt="">`:"▶"}</a><div class="in"><div class="t">${safe(titleOf(v))}</div><div class="m"><span class="badge ${v.visibility==="public"?"pub":""}">${safe(v.visibility||"")}</span>👁 ${fmtN(v.sv)} • 👍 ${fmtN(v.sl)} • 💬 ${fmtN(v.sc)} • ${safe(timeAgo(v))}</div></div></div>`).join(""):'<div class="msg">এখনো কিছু আপলোড করেননি</div>'}
 <p style="margin-top:16px"><a class="btn ghost" href="content.html">সব কনটেন্ট দেখুন</a></p>`;
-}
 </script>
 </body>
 </html>
