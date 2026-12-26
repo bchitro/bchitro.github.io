@@ -5,7 +5,7 @@ export function start(active){
   const on=k=>active===k?"on":"";
   document.body.insertAdjacentHTML("afterbegin",`
 <header class="top"><button class="ib" id="mb" aria-label="Menu">☰</button><a href="../index.html"><img src="../logo.png" class="logo" alt="BChitro"></a><b class="st">Studio</b><span class="sp"></span><a class="btn" href="../upload.html">+ Create</a><img id="av" class="me" alt=""></header>
-<nav class="side" id="side"><a href="index.html" class="${on("home")}">📊 Dashboard</a><a href="content.html" class="${on("content")}">🎬 Content</a><hr><a href="../index.html">🏠 BChitro Home</a><a href="../upload.html">⬆️ Upload</a><a class="apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download">⬇️ Download Apk</a></nav>
+<nav class="side" id="side"><a href="index.html" class="${on("home")}">📊 Dashboard</a><a href="content.html" class="${on("content")}">🎬 Content</a><a href="comments.html" class="${on("comments")}">💬 Comments</a><a href="analytics.html" class="${on("analytics")}">📈 Analytics</a><a href="channel.html" class="${on("channel")}">⚙️ Channel</a><hr><a href="../index.html">🏠 BChitro Home</a><a href="../upload.html">⬆️ Upload</a><a class="apk" href="https://drive.usercontent.google.com/u/0/uc?id=1L7tO661BiFiiKBYBJqRiUMvkHfMCd_WG&export=download">⬇️ Download Apk</a></nav>
 <div id="scrim"></div><main class="main" id="main"></main>`);
   const side=document.getElementById("side"),scrim=document.getElementById("scrim");
   document.getElementById("mb").onclick=()=>{side.classList.toggle("open");scrim.classList.toggle("show")};
