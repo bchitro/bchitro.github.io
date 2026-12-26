@@ -47,3 +47,8 @@ body .content{margin-left:0!important}
 .pt,.sec2,.tabs2,.chips2,.chrow,.you-head,.hday{padding-left:16px;padding-right:16px}
 }
 @media(min-width:1100px){.video-grid{grid-template-columns:repeat(3,1fr)}}
+
+.nt{background:#181818;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 12px 10px}
+.nt b{display:block;font-size:15px;margin-bottom:4px}
+.nt p{font-size:14px;line-height:1.6;color:#ddd;white-space:pre-wrap;word-break:break-word}
+.nt small{color:var(--mute);font-size:12px;display:block;margin-top:8px}
