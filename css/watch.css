@@ -79,3 +79,5 @@ body .content{margin-left:0!important}
 
 .ap{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
 .ap label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+
+.pill.app button{color:#00c853;font-weight:600}
