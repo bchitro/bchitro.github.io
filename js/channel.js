@@ -2,6 +2,7 @@ import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,ti
 import {findChannelStat,isSubbed,setSub} from "./engage.js";
 import {collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
+document.querySelector(".bell")?.addEventListener("click",()=>{location.href="notifications.html"});
 const name=new URLSearchParams(location.search).get("name");
 if(!name)location.replace("index.html");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
