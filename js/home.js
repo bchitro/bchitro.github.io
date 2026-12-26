@@ -2,6 +2,7 @@ import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,ti
 import {loadStatsMap,fmtViews} from "./engage.js";
 import {collection,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const el=id=>document.getElementById(id);
+document.querySelector(".bell")?.addEventListener("click",()=>{location.href="notifications.html"});
 let videos=[],shorts=[],activeCat="সব",loaded=false,statsMap={};
 
 /* ---------- ACCOUNT ---------- */
