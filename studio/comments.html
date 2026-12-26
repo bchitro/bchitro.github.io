@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comments - Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<script type="module">
+import {start,safe} from "./shell.js";
+import {db,titleOf,timeAgo} from "../js/firebase.js";
+import {ownerData,ownerComments} from "./stats.js";
+import {doc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const u=await start("comments"),main=document.getElementById("main");
+main.innerHTML='<div class="msg">Loading...</div>';
+let items=[],list=[];
+const vOf=c=>items.find(v=>v.id===c.videoId||v.stat?.id===c.videoId);
+const ms=c=>c.createdAt?.toMillis?.()||0;
+function render(){
+  main.innerHTML=`<h1>Comments (${list.length})</h1>`+(list.length?list.map(c=>{
+    const v=vOf(c),n=c.name||c.userName||"User",p=c.photo||c.userPhoto||"";
+    return `<div class="cmrow" data-id="${safe(c.id)}"><div class="av">${p?`<img src="${safe(p)}" alt="">`:safe(n[0])}</div><div class="in"><div class="w">${safe(n)}<span>${safe(timeAgo(c))}</span></div><p>${c.parentId?'<span class="rpl">Reply</span>':""}${safe(c.text)}</p>
+<div class="vt">${v?`<a href="../${v.k==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${safe(titleOf(v))}</a>`:""} • 👍 ${Number(c.likes)||0}</div></div>
+<div class="acts"><button class="del" data-a="del">🗑 Delete</button></div></div>`}).join(""):'<div class="msg">এখনো কোনো কমেন্ট নেই</div>');
+}
+try{
+  const d=await ownerData(u);items=d.items;
+  list=(await ownerComments(items)).sort((a,b)=>ms(b)-ms(a));
+  render();
+}catch(e){main.innerHTML='<div class="msg">কমেন্ট লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';throw e}
+main.addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const id=b.closest(".cmrow").dataset.id,c=list.find(x=>x.id===id);
+  if(!confirm("এই কমেন্ট মুছবেন?"))return;
+  const ids=[id,...list.filter(x=>x.parentId===id).map(x=>x.id)];
+  try{
+    const bt=writeBatch(db);ids.forEach(i=>bt.delete(doc(db,"comments",i)));await bt.commit();
+    list=list.filter(x=>!ids.includes(x.id));render();
+  }catch(err){alert("মোছা যায়নি: "+(err.code||err.message)+"\nঅ্যাপে যে কমেন্টে ভিডিওর মালিকের তথ্য (videoOwnerUid) নেই সেগুলো ওয়েবসাইট থেকে মোছা যায় না।")}
+});
+</script>
+</body>
+</html>
