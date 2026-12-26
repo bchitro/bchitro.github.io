@@ -1,6 +1,6 @@
 import {db,auth,provider,signInWithPopup,signOut,onAuthStateChanged,NOAV,safe,titleOf,duration,timeAgo} from "./firebase.js";
 import {doc,getDoc,collection,query,where,limit,onSnapshot,addDoc,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {shareUrl} from "./share.js";
+import {shareUrl,appIntent,isAndroid} from "./share.js";
 import {findStat,findChannelStat,loadStatsMap,likeState,setLike,setDislike,recordView,isSubbed,setSub,fmtN,fmtViews} from "./engage.js";
 const el=id=>document.getElementById(id);
 document.querySelector(".bell")?.addEventListener("click",()=>{location.href="notifications.html"});
@@ -79,6 +79,7 @@ function renderInfo(){
     <div class="pill"><button id="likeBtn" class="${E.liked?"on":""}">👍 <span>${likes?fmtN(likes):"Like"}</span></button><span class="sep"></span><button id="dislikeBtn" class="${E.disliked?"on":""}">👎</button></div>
     <div class="pill single"><button id="shareBtn">↗ Share</button></div>
     <div class="pill single"><a href="${safe(v.videoUrl)}" download target="_blank" rel="noopener"><button>⬇ Download</button></a></div>
+    ${isAndroid()?'<div class="pill single app"><button id="appBtn">📱 অ্যাপে খুলুন</button></div>':""}
     <div class="pill single"><button id="reportBtn">⚑ Report</button></div>
   </div>
 </div>
@@ -90,6 +91,7 @@ function renderInfo(){
   el("likeBtn").onclick=()=>run(async()=>{if(!E.stat)throw new Error(noStat);if(!E.liked&&E.disliked)await setDislike(E.stat,false,false);await setLike("video",E.stat,!E.liked)});
   el("dislikeBtn").onclick=()=>run(async()=>{if(!E.stat)throw new Error(noStat);await setDislike(E.stat,!E.disliked,E.liked)});
   el("shareBtn").onclick=async()=>{let url=location.href;try{url=await shareUrl("video",v)}catch(_){}if(navigator.share){try{await navigator.share({title:titleOf(v),url})}catch(_){}}else{try{await navigator.clipboard.writeText(url);el("shareBtn").textContent="✓ Copied"}catch(_){}}};
+  if(el("appBtn"))el("appBtn").onclick=async()=>{location.href=await appIntent("video",v)};
   el("reportBtn").onclick=async()=>{
     if(!await need())return;
     const r=await askReason("ভিডিও রিপোর্ট");if(!r)return;
@@ -136,6 +138,60 @@ function loadComments(){
 }
 function cHTML(c,reply){
   const n=c.name||c.userName||"User",p=c.photo||c.userPhoto||"",me=auth.currentUser?.uid,mine=MY[c.id]||"";
+  const canDel=me&&(c.ownerUid===me||c.videoOwnerUid===me||v?.ownerUid===me);
+  return `<div class="cm ${reply?"rp":""}" data-cid="${safe(c.id)}"><div class="avatar">${p?`<img src="${safe(p)}" alt="">`:safe(n[0])}</div><div class="cmb"><div class="who">${safe(n)}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p>
+<div class="cm-act"><button data-a="like" class="${mine==="like"?"on":""}">👍 ${Number(c.likes)||""}</button><button data-a="dislike" class="${mine==="dislike"?"on":""}">👎</button>${reply?"":'<button data-a="reply">Reply</button>'}${canDel?'<button data-a="del">🗑</button>':""}<button data-a="rep">⚑</button></div>
+<div class="rbox" hidden><input placeholder="Reply..." maxlength="2000"><button class="go" data-a="send">Send</button></div></div></div>`;
+}
+function drawComments(){
+  const top=CM.filter(c=>!c.parentId).sort((a,b)=>cms(b)-cms(a));
+  const rep={};CM.filter(c=>c.parentId).sort((a,b)=>cms(a)-cms(b)).forEach(c=>(rep[c.parentId]=rep[c.parentId]||[]).push(c));
+  el("cmHead").textContent=CM.length+" Comments";
+  el("comments").innerHTML=top.map(c=>cHTML(c,false)+((rep[c.id]||[]).length?`<div class="replies">${rep[c.id].map(r=>cHTML(r,true)).join("")}</div>`:"")).join("");
+}
+async function react(c,type){
+  const u=auth.currentUser,rref=doc(db,"comments",c.id,"reactions",u.uid),cref=doc(db,"comments",c.id);
+  const cur=MY[c.id]||"",snap=await getDoc(cref),L=Number(snap.data().likes)||0,D=Number(snap.data().dislikes)||0;
+  let nl=L,nd=D,next=type;const bt=writeBatch(db);
+  if(cur===type){next="";if(type==="like")nl=L-1;else nd=D-1;bt.delete(rref)}
+  else{if(cur==="like")nl=L-1;if(cur==="dislike")nd=D-1;if(type==="like")nl++;else nd++;bt.set(rref,{type})}
+  bt.update(cref,{likes:Math.max(0,nl),dislikes:Math.max(0,nd)});
+  await bt.commit();MY[c.id]=next;
+}
+el("comments").addEventListener("click",async e=>{
+  const bn=e.target.closest("button[data-a]");if(!bn)return;
+  const row=bn.closest(".cm"),cid=row.dataset.cid,c=CM.find(x=>x.id===cid),a=bn.dataset.a;
+  if(!c)return;
+  if(a==="reply"){const rb=row.querySelector(".rbox");rb.hidden=!rb.hidden;return}
+  if(!await need())return;
+  try{
+    if(a==="like"||a==="dislike"){await react(c,a);drawComments()}
+    if(a==="send"){const inp=row.querySelector(".rbox input"),t=inp.value.trim();if(!t)return;await addDoc(collection(db,"comments"),mkComment(t,c.parentId||c.id));inp.value=""}
+    if(a==="del"){
+      if(!confirm("এই কমেন্ট মুছবেন?"))return;
+      const bt=writeBatch(db);bt.delete(doc(db,"comments",cid));
+      CM.filter(x=>x.parentId===cid).forEach(r=>bt.delete(doc(db,"comments",r.id)));
+      await bt.commit();
+    }
+    if(a==="rep"){
+      const r=await askReason("কমেন্ট রিপোর্ট");if(!r)return;
+      await addDoc(collection(db,"commentReports"),{reporterUid:auth.currentUser.uid,commentId:cid,videoId:id,text:String(c.text||"").slice(0,200),reason:r,createdAt:serverTimestamp()});
+      alert("রিপোর্ট জমা হয়েছে, ধন্যবাদ");
+    }
+  }catch(err){alert("সম্পন্ন হয়নি: "+(err.code||err.message))}
+});
+
+/* ---------- RELATED ---------- */
+onSnapshot(query(collection(db,"videos"),where("visibility","==","public"),limit(30)),async s=>{
+  const list=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.id!==id&&x.visibility==="public"&&typeof x.videoUrl==="string");
+  const find=await loadStatsMap("video");
+  NEXT=(v&&list.find(x=>x.category&&x.category===v.category))||list[0]||null;
+  el("related").innerHTML=`<div class="ap"><b>Up next</b><label>Autoplay <input type="checkbox" id="apT" ${AP?"checked":""}></label></div>`+list.map(x=>`<div class="rel"><a class="thumb" href="watch.html?id=${safe(x.id)}">${x.thumbnailUrl?`<img src="${safe(x.thumbnailUrl)}" loading="lazy" alt="">`:`<div class="noimg">▶</div>`}${x.durationMs?`<span class="duration">${safe(duration(x.durationMs))}</span>`:""}</a>
+<div class="v-text"><a class="v-title" href="watch.html?id=${safe(x.id)}">${safe(titleOf(x))}</a><div class="v-meta">${safe(x.channelName||"BChitro")}<br>${safe(find(x)?fmtViews(find(x).views):(x.views||"0 views"))} • ${safe(timeAgo(x))}</div></div></div>`).join("");
+});
+
+el("related").addEventListener("change",e=>{if(e.target.id==="apT"){AP=e.target.checked;try{localStorage.setItem("bc_ap",AP?"1":"0")}catch(_){}}});
+,mine=MY[c.id]||"";
   const canDel=me&&(c.ownerUid===me||c.videoOwnerUid===me||v?.ownerUid===me);
   return `<div class="cm ${reply?"rp":""}" data-cid="${safe(c.id)}"><div class="avatar">${p?`<img src="${safe(p)}" alt="">`:safe(n[0])}</div><div class="cmb"><div class="who">${safe(n)}<span>${safe(timeAgo(c))}</span></div><p>${safe(c.text)}</p>
 <div class="cm-act"><button data-a="like" class="${mine==="like"?"on":""}">👍 ${Number(c.likes)||""}</button><button data-a="dislike" class="${mine==="dislike"?"on":""}">👎</button>${reply?"":'<button data-a="reply">Reply</button>'}${canDel?'<button data-a="del">🗑</button>':""}<button data-a="rep">⚑</button></div>
