@@ -1,6 +1,6 @@
 import {db,auth,provider,signInWithPopup,onAuthStateChanged,safe,titleOf,timeAgo} from "./firebase.js";
 import {collection,query,where,limit,getDocs,doc,getDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {shareUrl} from "./share.js";
+import {shareUrl,appIntent,isAndroid} from "./share.js";
 import {loadStatsMap,setLike,recordView,myLikedShorts,fmtN} from "./engage.js";
 const el=id=>document.getElementById(id);
 const startId=new URLSearchParams(location.search).get("id");
@@ -48,7 +48,7 @@ function render(){
     return `<section class="slide" data-id="${safe(v.id)}"><div class="vwrap">
 <video src="${safe(v.videoUrl)}" ${v.thumbnailUrl?`poster="${safe(v.thumbnailUrl)}"`:""} loop playsinline muted preload="metadata"></video>
 <div class="pp">▶</div>
-<div class="s-info"><a href="channel.html?name=${encodeURIComponent(ch)}">@${safe(ch)}</a><div class="s-title">${safe(titleOf(v))}</div></div>
+<div class="s-info"><a href="channel.html?name=${encodeURIComponent(ch)}">@${safe(ch)}</a><div class="s-title">${safe(titleOf(v))}</div>${isAndroid()?'<button class="oa" data-a="app">📱 অ্যাপে খুলুন</button>':""}</div>
 <div class="s-act">${acts(v)}</div>
 </div></section>`}).join("");
   const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -88,6 +88,7 @@ el("feed").addEventListener("click",async e=>{
       }catch(err){alert("সেভ হয়নি: "+(err.code||err.message))}
       paint(slide);
     }
+    if(a==="app"){location.href=await appIntent("short",v);return}
     if(a==="comment")openSheet(id);
     if(a==="share"){let url=new URL("shorts.html?id="+id,location.href).href;try{url=await shareUrl("short",v)}catch(_){}
       if(navigator.share)navigator.share({title:titleOf(v),url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{b.querySelector("span").textContent="Copied"})}
