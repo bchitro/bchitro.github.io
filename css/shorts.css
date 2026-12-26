@@ -45,4 +45,6 @@ button{font-family:inherit;color:inherit}
 .vwrap{overflow:visible}
 .vwrap video{border-radius:16px}
 .s-info{border-radius:0 0 16px 16px}
-     }
+}
+
+.oa{pointer-events:auto;margin-top:8px;background:#fff;color:#000;border:0;border-radius:16px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
