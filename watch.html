@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -74,7 +74,7 @@
 </main>
 <script>
 function showErr(m){var t=document.getElementById("info");if(t)t.innerHTML='<div class="msg" style="padding:24px;text-align:center;word-break:break-word">⚠️ '+m+'</div>'}
-addEventListener("error",function(e){showErr(e.message||"script error")});
+addEventListener("error",function(e){showErr((e.message||"script error")+" ["+String(e.filename||"").split("/").pop().split("?")[0]+":"+(e.lineno||"?")+"]")});
 addEventListener("unhandledrejection",function(e){showErr((e.reason&&e.reason.message)||e.reason)});
 </script>
 <script type="module" src="js/watch.js" onerror="showErr('js/watch.js বা এর সাথের ফাইল (engage.js, share.js, firebase.js) পাওয়া যায়নি')"></script>
