@@ -25,3 +25,14 @@ export async function ownerData(u){
   const ch=chName?await findChannelStat(chName):null;
   return {items,subs:ch?Number(ch.subscribers)||0:null,channelName:chName};
 }
+
+// নিজের ভিডিও/শর্টসের সব কমেন্ট (রিপ্লাইসহ)
+export async function ownerComments(items){
+  const ids=[...new Set(items.flatMap(v=>[v.id,v.stat?.id]).filter(Boolean))];
+  const out=[];
+  for(let i=0;i<ids.length;i+=30){
+    const s=await getDocs(query(collection(db,"comments"),where("videoId","in",ids.slice(i,i+30))));
+    s.docs.forEach(d=>out.push({id:d.id,...d.data()}));
+  }
+  return out;
+}
