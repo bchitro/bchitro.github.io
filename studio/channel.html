@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel - Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<script type="module">
+import {start,safe} from "./shell.js";
+import {db} from "../js/firebase.js";
+import {doc,getDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const u=await start("channel"),main=document.getElementById("main");
+main.innerHTML='<div class="msg">Loading...</div>';
+const ref=doc(db,"channels",u.uid);
+let snap;
+try{snap=await getDoc(ref)}catch(e){main.innerHTML='<div class="msg">চ্যানেল লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';throw e}
+if(!snap.exists()){main.innerHTML='<div class="msg">আপনার চ্যানেলের তথ্য পাওয়া যায়নি। আগে অ্যাপে চ্যানেল তৈরি করুন।</div>'}
+else{
+  const data=snap.data(),HIDE=/^(owner|admin|uid|created|updated)/i;
+  const keys=Object.keys(data).filter(k=>typeof data[k]==="string"&&!HIDE.test(k));
+  main.innerHTML=`<h1>Channel</h1>
+<div class="warn">এখানে শুধু আপনার চ্যানেলের লেখা-ধরনের তথ্য বদলানো যায়। @handle বদলালে পুরোনো চ্যানেল লিংক কাজ নাও করতে পারে।</div>
+${keys.length?keys.map(k=>{
+  const v=data[k],big=/desc|about|bio/i.test(k)||v.length>80,img=/photo|avatar|image|logo|banner/i.test(k)&&/^https?:/.test(v);
+  return `<div class="fld"><label for="f_${safe(k)}">${safe(k)}</label>${img?`<img src="${safe(v)}" alt="">`:""}${big?`<textarea id="f_${safe(k)}" data-k="${safe(k)}" rows="4">${safe(v)}</textarea>`:`<input id="f_${safe(k)}" data-k="${safe(k)}" value="${safe(v)}">`}</div>`}).join(""):'<div class="msg">বদলানোর মতো লেখা-ধরনের তথ্য নেই</div>'}
+<p class="err" id="err" style="color:#ff6b6b;font-size:13px;min-height:18px"></p>
+${keys.length?'<button class="btn" id="save">Save</button>':""}`;
+  const sv=document.getElementById("save");
+  if(sv)sv.onclick=async()=>{
+    const ch={};
+    document.querySelectorAll("[data-k]").forEach(f=>{const k=f.dataset.k;if(f.value!==data[k])ch[k]=f.value});
+    if(!Object.keys(ch).length){document.getElementById("err").textContent="কিছু বদলাননি";return}
+    try{await updateDoc(ref,ch);Object.assign(data,ch);document.getElementById("err").style.color="#00c853";document.getElementById("err").textContent="সেভ হয়েছে ✓"}
+    catch(e){document.getElementById("err").style.color="#ff6b6b";document.getElementById("err").textContent="সেভ হয়নি: "+(e.code||e.message)}
+  };
+}
+</script>
+</body>
+</html>
