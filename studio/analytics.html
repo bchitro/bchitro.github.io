@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics - Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<script type="module">
+import {start,safe} from "./shell.js";
+import {db,titleOf} from "../js/firebase.js";
+import {ownerData} from "./stats.js";
+import {fmtN} from "../js/engage.js";
+import {collection,query,where,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const u=await start("analytics"),main=document.getElementById("main");
+main.innerHTML='<div class="msg">Loading...</div>';
+let d;
+try{d=await ownerData(u)}catch(e){main.innerHTML='<div class="msg">ডেটা লোড করা যায়নি (Firestore অনুমতি দেখুন)</div>';throw e}
+const items=d.items,sum=f=>items.reduce((a,v)=>a+f(v),0);
+const views=sum(v=>v.sv),watch=sum(v=>Number(v.stat?.watchSeconds)||0);
+
+// দিনভিত্তিক ভিউ (channelDaily)
+let days=[];
+try{
+  const s=await getDocs(query(collection(db,"channelDaily"),where("channelName","==",d.channelName),limit(400)));
+  const by={};
+  s.docs.forEach(x=>{
+    const c=x.data(),t=c.date,dt=t?.toDate?t.toDate():new Date(t),bad=isNaN(dt);
+    const key=bad?String(t):dt.toISOString().slice(0,10);
+    by[key]=by[key]||{k:key,t:bad?0:dt.getTime(),views:0,watch:0,label:bad?String(t):dt.getDate()+"/"+(dt.getMonth()+1)};
+    by[key].views+=Number(c.views)||0;by[key].watch+=Number(c.watchSeconds)||0;
+  });
+  days=Object.values(by).sort((a,b)=>a.t-b.t||a.k.localeCompare(b.k)).slice(-28);
+}catch(_){}
+
+const bars=(arr,key,fmt)=>{
+  const mx=Math.max(1,...arr.map(x=>x[key]));
+  return `<div class="chart">${arr.map(x=>`<div class="bar" title="${safe(x.label)}: ${safe(fmt(x[key]))}"><div class="col"><i style="height:${Math.max(2,Math.round(x[key]/mx*100))}%"></i></div><span>${safe(x.label)}</span></div>`).join("")}</div>`;
+};
+const hrs=s=>(s/3600).toFixed(s>=36000?0:1);
+const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+const card=(n,l)=>`<div class="cd"><b>${n}</b><span>${l}</span></div>`;
+const top=[...items].sort((a,b)=>b.sv-a.sv).slice(0,10),mx=Math.max(1,...top.map(v=>v.sv));
+main.innerHTML=`<h1>Analytics</h1>
+<div class="cards">
+${card(fmtN(views),"👁 Views")}${card(fmtN(sum(v=>v.sl)),"👍 Likes")}${card(fmtN(sum(v=>v.sc)),"💬 Comments")}${card(d.subs==null?"–":fmtN(d.subs),"🔔 Subscribers")}
+${card(hrs(watch),"⏱ Watch time (ঘণ্টা)")}${card(views?mmss(watch/views):"–","গড় দেখার সময়")}
+</div>
+<div class="sec">দিনভিত্তিক ভিউ (শেষ ${days.length||0} দিন)</div>
+${days.length?bars(days,"views",fmtN):'<div class="msg">দিনভিত্তিক তথ্য পাওয়া যায়নি</div>'}
+${days.length?`<div class="sec">দিনভিত্তিক দেখার সময় (মিনিট)</div>${bars(days.map(x=>({...x,m:Math.round(x.watch/60)})),"m",n=>n+" মিনিট")}`:""}
+<div class="sec">সবচেয়ে বেশি দেখা ভিডিও</div>
+${top.length?top.map(v=>`<div class="tv"><a class="n" href="../${v.k==="shorts"?"shorts":"watch"}.html?id=${safe(v.id)}">${safe(titleOf(v))}</a><div class="track"><i style="width:${Math.max(1,Math.round(v.sv/mx*100))}%"></i></div><small>👁 ${fmtN(v.sv)} • 👍 ${fmtN(v.sl)} • 💬 ${fmtN(v.sc)}</small></div>`).join(""):'<div class="msg">এখনো কিছু আপলোড করেননি</div>'}`;
+</script>
+</body>
+</html>
