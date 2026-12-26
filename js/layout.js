@@ -26,6 +26,7 @@ export function mountLayout(active,opt={}){
 </nav><div class="scrim" id="scrim"></div>
 <a class="download-apk" href="${APK}">Download Apk</a>`);
   const el=id=>document.getElementById(id);
+document.querySelector(".bell")?.addEventListener("click",()=>{location.href="notifications.html"});
   el("userAvatar").src=NOAV;el("menuAvatar").src=NOAV;
   onAuthStateChanged(auth,u=>{el("userAvatar").src=u?.photoURL||NOAV;el("menuAvatar").src=u?.photoURL||NOAV;el("menuName").textContent=u?.displayName||(u?"User":"Guest");el("menuEmail").textContent=u?.email||"Not signed in"});
   window.toggleAccountMenu=()=>{const m=el("accountMenu");if(m.classList.contains("show")){m.classList.remove("show");return}if(!auth.currentUser){switchAccount();return}m.classList.add("show")};
